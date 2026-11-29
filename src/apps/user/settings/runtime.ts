@@ -304,6 +304,19 @@ export class SettingsRuntime extends AppProcess implements ISettingsRuntime {
 
     if (!path) return;
 
+    const id = `@local:${btoa(path)}`;
+    const filename = getItemNameFromPath(path);
+    const pref = this.userPreferences();
+
+    if (!pref.userWallpapers[id]) {
+      pref.userWallpapers[id] = {
+        author: this.username,
+        name: filename,
+        url: "",
+        thumb: "",
+      };
+    }
+
     this.userPreferences.update((v) => {
       v.account.loginBackground = `@local:${btoa(path)}`;
 
