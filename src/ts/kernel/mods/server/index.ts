@@ -14,6 +14,7 @@ import { StoreConnector } from "./connectors/StoreConnector";
 import { TotpConnector } from "./connectors/TotpConnector";
 import { TpaConnector } from "./connectors/TpaConnector";
 import { UserConnector } from "./connectors/UserConnector";
+import { FriendsConnector } from "./connectors/FriendsConnector";
 
 export const VALIDATION_STR = "thisWonderfulArcOSServerIdentifiedByTheseWordsPleaseDontSteal(c)IzKuipers";
 
@@ -30,7 +31,15 @@ export class ServerManagerKernelModule extends KernelModule implements IServerMa
   public previewBranch?: string;
   public servers: ServerOption[] = [];
 
-  private readonly STORE = [UserConnector, TotpConnector, TpaConnector, StoreConnector, ShareConnector, MessagingConnector];
+  private readonly STORE = [
+    UserConnector,
+    TotpConnector,
+    TpaConnector,
+    StoreConnector,
+    ShareConnector,
+    MessagingConnector,
+    FriendsConnector,
+  ];
   private _store: Record<"" | string, IServerConnector[]> = {};
 
   public get ConnectorNames() {

@@ -155,6 +155,7 @@ export class IconService extends BaseService implements IIconService {
     const known: string[] = [];
 
     this.Log(`cacheEverything: Now caching everything (${Object.entries(icons).length})...`);
+    this.initBroadcast?.("Preparing icon cache");
 
     function noop() {}
 
