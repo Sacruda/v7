@@ -1,6 +1,6 @@
 import type { ICommandResult } from "$interfaces/ICommandResult";
 import type { PublicUserInfo } from "$types/user";
-import type { FriendRequest, FriendRequestListItem } from "$types/user/friends";
+import type { FriendClientListItem, FriendRequest, FriendRequestListItem } from "$types/user/friends";
 import type { IServerConnector } from "../IServerManager";
 
 export interface IFriendsConnector extends IServerConnector {
@@ -16,4 +16,5 @@ export interface IFriendsConnector extends IServerConnector {
   SendFriendRequest(targetUsername: string): Promise<ICommandResult<FriendRequest>>;
   GetReceivedFriendRequests(): Promise<ICommandResult<FriendRequestListItem[]>>;
   GetSentFriendRequests(): Promise<ICommandResult<FriendRequestListItem[]>>;
+  GetFriendClientListItems(): Promise<ICommandResult<FriendClientListItem[]>>;
 }

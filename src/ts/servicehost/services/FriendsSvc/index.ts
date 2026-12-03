@@ -6,6 +6,7 @@ import { Daemon } from "$ts/env";
 import { BaseService } from "$ts/servicehost/base";
 import { Store } from "$ts/writable";
 import type { Service } from "$types/services/service";
+import { LogLevel } from "$types/shared/logging";
 import { type FriendRequestListItem, FriendRequestStatus, type FriendClientListItem } from "$types/user/friends";
 import { DispatchEvents } from "../GlobalDispatch/store";
 
@@ -33,7 +34,8 @@ export class FriendsService extends BaseService implements IFriendsService {
 
     if (!this.#globalDispatch) return;
 
-    await this.UpdateReceivedFriendRequests();
+    await this.UpdateReceivedFriendRequests();  
+    await this.UpdateFriendsListAsync();
 
     this.#globalDispatch!.subscribe<[FriendClientListItem[]]>(DispatchEvents.Server_FriendsList, (friends) =>
       this.FriendsList.set(friends)
@@ -64,9 +66,25 @@ export class FriendsService extends BaseService implements IFriendsService {
   private async UpdateReceivedFriendRequests() {
     this.initBroadcast?.("Updating friend requests");
     const result = await this.#connector.GetReceivedFriendRequests();
-    if (!result.success) return;
+    if (!result.success) {
+      this.Log(`Failed to update received friend requests list: ${result.errorMessage}`, LogLevel.error);
+
+      return;
+    }
 
     this.ReceivedFriendRequests.set(result.result!);
+  }
+
+  private async UpdateFriendsListAsync() {
+    this.initBroadcast?.("Updating friends list");
+
+    const result = await this.#connector.GetFriendClientListItems();
+    if (!result.success) {
+      this.Log(`Failed to refresh friends list: ${result.errorMessage}`, LogLevel.error);
+      return;
+    }
+
+    this.FriendsList.set(result.result!);
   }
 }
 

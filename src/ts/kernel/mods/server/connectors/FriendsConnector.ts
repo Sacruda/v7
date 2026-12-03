@@ -3,7 +3,7 @@ import type { IFriendsConnector } from "$interfaces/modules/server/IFriendsConne
 import { CommandResult } from "$ts/result";
 import { toForm } from "$ts/util/form";
 import type { PublicUserInfo } from "$types/user";
-import type { FriendRequest, FriendRequestListItem } from "$types/user/friends";
+import type { FriendClientListItem, FriendRequest, FriendRequestListItem } from "$types/user/friends";
 import { ServerConnector } from ".";
 
 export class FriendsConnector extends ServerConnector implements IFriendsConnector {
@@ -100,6 +100,14 @@ export class FriendsConnector extends ServerConnector implements IFriendsConnect
   public async GetSentFriendRequests(): Promise<ICommandResult<FriendRequestListItem[]>> {
     try {
       return CommandResult.FromResponse(await this.server.get(`/requests/sent`));
+    } catch (e) {
+      return CommandResult.AxiosError(e);
+    }
+  }
+
+  public async GetFriendClientListItems(): Promise<ICommandResult<FriendClientListItem[]>> {
+    try {
+      return CommandResult.FromResponse(await this.server.get(`/friends-list`));
     } catch (e) {
       return CommandResult.AxiosError(e);
     }
