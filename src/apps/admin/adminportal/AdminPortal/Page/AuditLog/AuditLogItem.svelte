@@ -27,6 +27,7 @@
       profilePicture: ServerPfp,
       admin: true,
       dispatchClients: 0,
+      userId: "SERVER",
     },
     isSystem: false,
   };
