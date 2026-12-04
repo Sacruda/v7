@@ -1,0 +1,4 @@
+#FriendsTestToolApp > div.body {
+  display: flex;
+  flex-direction: column;
+}

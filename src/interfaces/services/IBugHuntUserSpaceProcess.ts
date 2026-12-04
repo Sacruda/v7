@@ -8,7 +8,6 @@ export interface IBugHuntUserSpaceProcess extends IBaseService {
   publicCache: BugReport[];
   cachedPrivateResponseCount: number;
   cachedPublicResponseCount: number;
-  afterActivate(): Promise<void>;
   sendBugReport(options: ReportOptions): Promise<boolean>;
   getPrivateReports(forceInvalidate?: boolean): Promise<BugReport[]>;
   getPublicReports(forceInvalidate?: boolean): Promise<BugReport[]>;

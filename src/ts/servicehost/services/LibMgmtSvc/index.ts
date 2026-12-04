@@ -31,6 +31,7 @@ export class LibraryManagement extends BaseService implements ILibraryManagement
   async populateIndex() {
     this.Log("Populating index");
     this.Index.clear();
+    this.initBroadcast?.("Populating libraries index");
 
     try {
       const libraryObject = await Fs.bulk<TpaLibrary>(UserPaths.Libraries, "json");

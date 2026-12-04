@@ -52,5 +52,6 @@ export type ServiceIdentifier =
   | "IconService"
   | "LibMgmtSvc"
   | "MigrationSvc"
-  | "RecentFilesSvc";
+  | "RecentFilesSvc"
+  | "FriendsSvc";
 // !endtpa
