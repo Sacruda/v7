@@ -1,12 +1,14 @@
 import type { IAppProcess, IAppProcessConstructor } from "$interfaces/IAppProcess";
 import type { IProcess } from "$interfaces/IProcess";
 import type { IUserDaemon } from "$interfaces/IUserDaemon";
+import type { ParsedPsaItem } from "$interfaces/modules/IPsaKernelModule";
 import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
 import type { IApplicationStorage } from "$interfaces/services/IApplicationStorage";
-import { Daemon, Env, Kernel, Stack, State, SysDispatch } from "$ts/env";
+import { Daemon, Env, Psa, Stack, State, SysDispatch } from "$ts/env";
 import { Process } from "$ts/kernel/mods/stack/process/instance";
 import { DefaultUserPreferences } from "$ts/user/default";
-import type { AppKeyCombinations } from "$types/apps/accelerator";
+import type { AppContextMenu, ContextMenuItem } from "$types/apps";
+import type { AppKeyboardCombinations } from "$types/apps/accelerator";
 import type { MaybePromise } from "$types/shared/common";
 import { LogLevel } from "$types/shared/logging";
 import type { ReadableStore } from "$types/shared/writable";
@@ -17,9 +19,7 @@ import type { Draggable } from "@neodrag/vanilla";
 import { mount } from "svelte";
 import {
   type App,
-  type AppContextMenu,
   type AppProcessData,
-  type ContextMenuItem,
   type ToastMessage,
 } from "../../types/apps/app";
 import { Sleep } from "../sleep";
@@ -43,7 +43,7 @@ export class AppProcess extends Process implements IAppProcess {
   protected overlayStore: Record<string, App> = {};
   protected elevations: Record<string, ElevationData> = {};
   public renderArgs: RenderArgs = {};
-  public acceleratorStore: AppKeyCombinations = [];
+  public acceleratorStore: AppKeyboardCombinations = [];
   public readonly contextMenu: AppContextMenu = {};
   public altMenu = Store<ContextMenuItem[]>([]);
   public windowFullscreen = Store<boolean>(false);
@@ -200,7 +200,6 @@ export class AppProcess extends Process implements IAppProcess {
         props: {
           process: this,
           pid: this.pid,
-          kernel: Kernel,
           app: this.app.data,
           windowTitle: this.windowTitle,
           windowIcon: this.windowIcon,
@@ -291,8 +290,13 @@ export class AppProcess extends Process implements IAppProcess {
   private async processKeyboardEvent(e: KeyboardEvent) {
     if (!e.key || this.hasOverlays() || this._disposed) return;
 
-    const textareas = [...(this.getWindow()?.querySelectorAll("textarea, [contenteditable]") ?? [])];
-    const focusingTextArea = !!textareas.find((element) => document.activeElement === element);
+    let focusingTextArea = false;
+
+    const textareas = this.getWindow()?.querySelectorAll("textarea, [contenteditable]");
+
+    for (const textarea of textareas || []) {
+      if (document.activeElement === textarea) focusingTextArea = true;
+    }
 
     if (!focusingTextArea && KEY_IGNORE_LIST.includes(e.key.toLowerCase()) && State?.currentState === "desktop") {
       e.preventDefault();
@@ -302,27 +306,28 @@ export class AppProcess extends Process implements IAppProcess {
 
     this.unfocusActiveElement();
 
-    if (State?.currentState != "desktop" || this._disposed) return;
+    const state = State?.currentState;
 
-    const combo = this.acceleratorStore.find((combo) => {
-      const ctrlKey = combo.ctrl ? e.ctrlKey : true;
-      const shiftKey = combo.shift ? e.shiftKey : true;
-      const altKey = combo.alt ? e.altKey : true;
-      const modifiersConditionMet = altKey && ctrlKey && shiftKey;
-      const focusConditionMet = Stack.renderer?.focusedPid() === this.pid || combo.global;
+    if (state != "desktop" || this._disposed) return;
 
-      const comboKey = combo.key?.trim().toLowerCase();
-      const pressedKey = String.fromCharCode(e.keyCode).toLowerCase().trim();
+    for (const combo of this.acceleratorStore) {
+      const alt = combo.alt ? e.altKey : true;
+      const ctrl = combo.ctrl ? e.ctrlKey : true;
+      const shift = combo.shift ? e.shiftKey : true;
+      /** */
+      const modifiers = alt && ctrl && shift;
+      /** */
+      const pK = e.key.toLowerCase().trim();
+      const key = combo.key?.trim().toLowerCase();
+      const codedKey = String.fromCharCode(e.keyCode).toLowerCase();
+      /** */
+      const isFocused = Stack.renderer?.focusedPid() == this.pid || combo.global;
 
-      return modifiersConditionMet && comboKey === pressedKey && focusConditionMet;
-    });
+      if (!modifiers || (key != pK && key && key != codedKey) || !isFocused) continue;
 
-    if (combo && !Daemon.elevation?._elevating) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      e.stopPropagation();
+      if (!Daemon?.elevation!._elevating) await combo.action(this, e);
 
-      await combo.action(this, e);
+      break;
     }
   }
 
@@ -390,5 +395,9 @@ export class AppProcess extends Process implements IAppProcess {
 
   blink() {
     this.blinking.set(!this.blinking());
+  }
+
+  GetPsa(location?: string): ParsedPsaItem | undefined {
+    return Psa.GetPsaFor(this.app.id, location);
   }
 }
