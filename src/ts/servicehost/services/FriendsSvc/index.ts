@@ -1,3 +1,4 @@
+import type { ICommandResult } from "$interfaces/ICommandResult";
 import type { IServiceHost } from "$interfaces/IServiceHost";
 import type { IFriendsConnector } from "$interfaces/modules/server/IFriendsConnector";
 import type { IFriendsService } from "$interfaces/services/IFriendsService";
@@ -36,6 +37,7 @@ export class FriendsService extends BaseService implements IFriendsService {
     if (!this.#globalDispatch) return;
 
     await this.UpdateReceivedFriendRequests();
+    await this.UpdateSentFriendRequests();
     await this.UpdateFriendsListAsync();
 
     this.#globalDispatch!.subscribe<[FriendClientListItem[]]>(DispatchEvents.Server_FriendsList, (friends) =>
@@ -47,11 +49,11 @@ export class FriendsService extends BaseService implements IFriendsService {
     );
 
     this.#globalDispatch!.subscribe<[FriendRequestListItem]>(DispatchEvents.Server_FriendRequestAccepted, () =>
-      this.UpdateReceivedFriendRequests()
+      this.UpdateSentFriendRequests()
     );
 
     this.#globalDispatch!.subscribe<[FriendRequestListItem]>(DispatchEvents.Server_FriendRequestRejected, () =>
-      this.UpdateReceivedFriendRequests()
+      this.UpdateSentFriendRequests()
     );
 
     this.ReceivedFriendRequests.subscribe((v) => {
@@ -113,7 +115,7 @@ export class FriendsService extends BaseService implements IFriendsService {
     this.FriendsList.set(result.result!);
   }
 
-  public async ApproveFriendRequest(requestId: string) {
+  public async AcceptFriendRequest(requestId: string) {
     const result = await this.Connector.AcceptFriendRequest(requestId);
     if (result.success) {
       await this.UpdateReceivedFriendRequests();
@@ -133,6 +135,15 @@ export class FriendsService extends BaseService implements IFriendsService {
 
   public async CancelFriendRequest(requestId: string) {
     const result = await this.Connector.CancelFriendRequest(requestId);
+    if (result.success) {
+      await this.UpdateSentFriendRequests();
+    }
+
+    return result;
+  }
+
+  public async SendFriendRequest(otherUsername: string): Promise<ICommandResult> {
+    const result = await this.Connector.SendFriendRequest(otherUsername);
     if (result.success) {
       await this.UpdateSentFriendRequests();
     }

@@ -8,7 +8,7 @@
   const { Settings } = process.parent;
 </script>
 
-<div class="table-wrapper">
+<div class="utility-table-wrapper">
   <table>
     <tbody>
       {#each Object.entries($Settings.scores) as [difficulty, value] (difficulty)}

@@ -37,15 +37,11 @@
   });
 
   async function mountShare() {
-    try {
-      if (Fs.drives[$selection]) await Fs.umountDrive($selection, true);
-      else {
-        const drive = await process.shares.mountShareById($selection);
-        if (drive) await process.spawnApp("fileManager", +Env.get("shell_pid"), `${drive.uuid}:/`);
-      }
-
-      process.switchPage("shares", {}, true);
-    } catch {}
+    if (Fs.drives[$selection]) await Fs.umountDrive($selection, true);
+    else {
+      const drive = await process.shares.mountShareById($selection);
+      if (drive) await process.spawnApp("fileManager", +Env.get("shell_pid"), `${drive.uuid}:/`);
+    }
   }
 
   function User(id: string) {
@@ -62,7 +58,7 @@
   </div>
 </div>
 
-<div class="table-wrapper share-list">
+<div class="utility-table-wrapper share-list">
   <table>
     <thead>
       <tr>

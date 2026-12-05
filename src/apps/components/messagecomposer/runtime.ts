@@ -131,7 +131,7 @@ export class MessageComposerRuntime extends AppProcess implements IMessageCompos
   //#endregion
   //#region ATTACHMENTS
 
-  async addAttachment() {
+  async addAttachments() {
     this.Log(`addAttachment`);
 
     const attachments: Attachment[] = [];
@@ -178,7 +178,7 @@ export class MessageComposerRuntime extends AppProcess implements IMessageCompos
           uuid: UUID(),
         });
       } catch {
-        // silently error
+        prog.mutErr(`Failed to add file: ${filename}`);
       }
     }
 

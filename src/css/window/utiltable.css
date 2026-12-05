@@ -1,4 +1,4 @@
-#NewExecuteQuery > div.body .table-wrapper {
+div.window > div.body .utility-table-wrapper {
   overflow: auto;
   height: 0;
   flex-grow: 1;

@@ -6,39 +6,41 @@
   const { ReceivedFriendRequests } = process.friends;
 </script>
 
-<table>
-  <thead>
-    <tr>
-      <th>Direction</th>
-      <th>User</th>
-      <th>Status</th>
-      <th>Accept</th>
-      <th>Reject</th>
-    </tr>
-  </thead>
-  <tbody>
-    {#each $ReceivedFriendRequests as request (request.requestId)}
+<div class="utility-table-wrapper">
+  <table>
+    <thead>
       <tr>
-        <td>{request.isSent ? "Sent" : "Received"}</td>
-        <td>{request.otherUser?.displayName ?? request.otherUser?.username ?? "Unknown user"}</td>
-        <td>{FriendRequestStatus[request.status]}</td>
-        <td>
-          <button
-            onclick={() => process.Wrap(() => process.friends.Connector.AcceptFriendRequest(request.requestId))}
-            disabled={request.status !== FriendRequestStatus.Pending}
-          >
-            Accept
-          </button>
-        </td>
-        <td>
-          <button
-            onclick={() => process.Wrap(() => process.friends.Connector.RejectFriendRequest(request.requestId))}
-            disabled={request.status !== FriendRequestStatus.Pending}
-          >
-            Reject
-          </button>
-        </td>
+        <th>Direction</th>
+        <th>User</th>
+        <th>Status</th>
+        <th>Accept</th>
+        <th>Reject</th>
       </tr>
-    {/each}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {#each $ReceivedFriendRequests as request (request.requestId)}
+        <tr>
+          <td>{request.isSent ? "Sent" : "Received"}</td>
+          <td>{request.otherUser?.displayName ?? request.otherUser?.username ?? "Unknown user"}</td>
+          <td>{FriendRequestStatus[request.status]}</td>
+          <td>
+            <button
+              onclick={() => process.Wrap(() => process.friends.AcceptFriendRequest(request.requestId))}
+              disabled={request.status !== FriendRequestStatus.Pending}
+            >
+              Accept
+            </button>
+          </td>
+          <td>
+            <button
+              onclick={() => process.Wrap(() => process.friends.RejectFriendRequest(request.requestId))}
+              disabled={request.status !== FriendRequestStatus.Pending}
+            >
+              Reject
+            </button>
+          </td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+</div>

@@ -6,6 +6,6 @@
 </script>
 
 <input type="text" bind:value={otherUsername} />
-<button onclick={() => process.Wrap(() => process.friends.Connector.SendFriendRequest(otherUsername))} disabled={!otherUsername}
+<button onclick={() => process.Wrap(() => process.friends.SendFriendRequest(otherUsername))} disabled={!otherUsername}
   >Send request</button
 >

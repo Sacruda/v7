@@ -23,7 +23,7 @@
 
 <div class="left-pane" class:searching={$searchQuery} class:loading={$searching}>
   {#if service && $searchQuery}
-    <SearchResults {process} {service} />
+    <SearchResults {service} />
   {:else if !$userPreferences.shell.start.noGroups}
     <AppGroups {process} />
   {:else}

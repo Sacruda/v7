@@ -26,12 +26,7 @@ export class NewFolderRuntime extends AppProcess implements INewFolderRuntime {
   //#endregion
 
   async createFolder() {
-    try {
-      await Fs.createDirectory(join(this.path, this.newFolder()));
-    } catch {
-      // silently error
-    }
-
+    await Fs.createDirectory(join(this.path, this.newFolder()));
     this.closeWindow();
   }
 }

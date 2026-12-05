@@ -126,13 +126,12 @@ export class BugHuntRuntime extends AppProcess implements IBugHuntRuntime {
       },
       this.pid
     );
-    try {
-      await Fs.writeFile(path, textToBlob(JSON.stringify(report, null, 2)), (progress) => {
-        prog.show();
-        prog.setMax(progress.max);
-        prog.setDone(progress.value);
-      });
-    } catch {}
+
+    await Fs.writeFile(path, textToBlob(JSON.stringify(report, null, 2)), (progress) => {
+      prog.show();
+      prog.setMax(progress.max);
+      prog.setDone(progress.value);
+    });
 
     prog.stop();
   }

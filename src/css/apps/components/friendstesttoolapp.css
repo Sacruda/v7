@@ -1,4 +1,8 @@
 #FriendsTestToolApp > div.body {
   display: flex;
   flex-direction: column;
+
+  div.utility-table-wrapper {
+    height: 100%;
+  }
 }

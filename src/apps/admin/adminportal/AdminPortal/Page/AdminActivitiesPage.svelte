@@ -28,7 +28,7 @@
   <h1>ACTIVITIES ({activities.length})</h1>
   <Pagination bind:currentChunk chunkSize={50} totalChunks={chunks.length - 1} totalItems={total} />
 </div>
-<div class="table-wrapper activities-list">
+<div class="utility-table-wrapper activities-list">
   <table>
     <thead>
       <tr>

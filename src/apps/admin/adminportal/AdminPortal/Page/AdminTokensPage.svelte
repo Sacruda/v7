@@ -43,7 +43,7 @@
   </select>
   <Pagination bind:currentChunk chunkSize={50} totalChunks={chunks.length - 1} totalItems={$filtered.length} />
 </div>
-<div class="table-wrapper token-list">
+<div class="utility-table-wrapper token-list">
   <table>
     <thead>
       <tr>

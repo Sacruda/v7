@@ -227,11 +227,9 @@ export function FileManagerContextMenu(runtime: IFileManagerRuntime): AppContext
           const isRoot = parentPath === path;
 
           if (isRoot) {
-            try {
-              const drive = Fs.getDriveByPath(path);
-              runtime.spawnOverlayApp("DriveInfo", runtime.pid, drive);
-              return;
-            } catch {}
+            const drive = Fs.getDriveByPath(path);
+            runtime.spawnOverlayApp("DriveInfo", runtime.pid, drive);
+            return;
           }
 
           if (!dir) return;

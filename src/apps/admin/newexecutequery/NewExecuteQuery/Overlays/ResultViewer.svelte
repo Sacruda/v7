@@ -18,7 +18,7 @@
   ]);
 </script>
 
-<div class="query-result table-wrapper">
+<div class="query-result utility-table-wrapper">
   {#if !$queryResult.success}
     error: {$queryResult.errorMessage}
   {:else}

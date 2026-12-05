@@ -6,30 +6,32 @@
   const { SentFriendRequests } = process.friends;
 </script>
 
-<table>
-  <thead>
-    <tr>
-      <th>Direction</th>
-      <th>User</th>
-      <th>Status</th>
-      <th>Cancel</th>
-    </tr>
-  </thead>
-  <tbody>
-    {#each $SentFriendRequests as request (request.requestId)}
+<div class="utility-table-wrapper">
+  <table>
+    <thead>
       <tr>
-        <td>{request.isSent ? "Sent" : "Received"}</td>
-        <td>{request.otherUser?.displayName ?? request.otherUser?.username ?? "Unknown user"}</td>
-        <td>{FriendRequestStatus[request.status]}</td>
-        <td>
-          <button
-            onclick={() => process.Wrap(() => process.friends.Connector.CancelFriendRequest(request.requestId))}
-            disabled={request.status !== FriendRequestStatus.Pending}
-          >
-            Cancel
-          </button>
-        </td>
+        <th>Direction</th>
+        <th>User</th>
+        <th>Status</th>
+        <th>Cancel</th>
       </tr>
-    {/each}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {#each $SentFriendRequests as request (request.requestId)}
+        <tr>
+          <td>{request.isSent ? "Sent" : "Received"}</td>
+          <td>{request.otherUser?.displayName ?? request.otherUser?.username ?? "Unknown user"}</td>
+          <td>{FriendRequestStatus[request.status]}</td>
+          <td>
+            <button
+              onclick={() => process.Wrap(() => process.friends.CancelFriendRequest(request.requestId))}
+              disabled={request.status !== FriendRequestStatus.Pending}
+            >
+              Cancel
+            </button>
+          </td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+</div>

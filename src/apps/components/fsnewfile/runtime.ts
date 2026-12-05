@@ -27,11 +27,7 @@ export class NewFileRuntime extends AppProcess implements INewFileRuntime {
 
   async createFile() {
     const blob = new Blob(); // Empty blob === empty file contents
-    try {
-      await Fs.writeFile(join(this.path, this.newFile()), blob);
-    } catch {
-      // silently error
-    }
+    await Fs.writeFile(join(this.path, this.newFile()), blob);
 
     this.closeWindow();
   }

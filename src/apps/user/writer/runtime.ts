@@ -177,13 +177,11 @@ export class WriterRuntime extends AppProcess implements IWriterRuntime {
       this.pid
     );
 
-    try {
-      await Fs.writeFile(opened, textToBlob(buffer), async (progress) => {
-        await prog.show();
-        prog.setMax(progress.max);
-        prog.setDone(progress.value);
-      });
-    } catch {}
+    await Fs.writeFile(opened, textToBlob(buffer), async (progress) => {
+      await prog.show();
+      prog.setMax(progress.max);
+      prog.setDone(progress.value);
+    });
 
     await prog.stop();
     this.original.set(this.buffer());

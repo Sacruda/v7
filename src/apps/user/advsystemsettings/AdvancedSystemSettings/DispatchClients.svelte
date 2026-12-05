@@ -24,7 +24,7 @@
 <p>
   Below is a list of Global Dispatch clients currently connected to your account. You can disconnect one by clicking the button.
 </p>
-<div class="table-wrapper">
+<div class="utility-table-wrapper">
   {#if !loading}
     <table>
       <thead>

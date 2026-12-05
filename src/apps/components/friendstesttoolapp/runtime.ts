@@ -8,6 +8,7 @@ import type { AppProcessData } from "$types/apps/app";
 import type { MaybePromise } from "$types/shared/common";
 import AddFriend from "./Tabs/AddFriend.svelte";
 import List from "./Tabs/List.svelte";
+import Online from "./Tabs/Online.svelte";
 import ReceivedRequests from "./Tabs/ReceivedRequests.svelte";
 import SentRequests from "./Tabs/SentRequests.svelte";
 
@@ -16,6 +17,7 @@ export class FriendsTestToolAppRuntime extends AppProcess implements IFriendsTes
     return Daemon.serviceHost?.getService<IFriendsService>("FriendsSvc")!;
   }
   readonly TABS = {
+    Online,
     List,
     AddFriend,
     ReceivedRequests,
