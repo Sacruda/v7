@@ -1,6 +1,7 @@
 @import url("./taskbar/openedapps.css");
 @import url("./taskbar/calendar.css");
 @import url("./taskbar/weatherapplet.css");
+@import url("./taskbar/controlcenter.css");
 @import url("./taskbar/trayicons.css");
 @import url("./taskbar/pinnedapps.css");
 @import url("./taskbar/clock.css");
@@ -49,7 +50,8 @@ div.shell.docked div.taskbar {
   height: 51px;
 }
 
-#arcShell div.shell div.taskbar > button {
+#arcShell div.shell div.taskbar > button,
+#arcShell div.shell div.taskbar button.menu-trigger {
   height: 40px;
   width: 40px;
   min-width: 40px;
@@ -65,11 +67,13 @@ div.shell.docked div.taskbar {
   outline-offset: -1px;
 }
 
-#arcShell div.shell div.taskbar > button:hover {
+#arcShell div.shell div.taskbar > button:hover,
+#arcShell div.shell div.taskbar button.menu-trigger:hover {
   background-color: var(--button-glass-hover-bg);
 }
 
-#arcShell div.shell div.taskbar > button:active {
+#arcShell div.shell div.taskbar > button:active,
+#arcShell div.shell div.taskbar button.menu-trigger:active {
   background-color: var(--button-glass-active-bg);
 }
 
@@ -82,7 +86,6 @@ div.shell div.taskbar button.action-center-button span {
 }
 
 div.shell div.taskbar button.clock-button,
-div.shell div.taskbar div.status-area,
 div.shell div.taskbar div.tray-icons {
   background-color: var(--shell-component-bg);
   height: 40px;
@@ -94,11 +97,23 @@ div.shell div.taskbar div.tray-icons {
   outline-offset: -1px;
 }
 
-div.shell div.taskbar div.status-area {
+div.shell div.taskbar button.status-area-button {
+  display: flex;
+  align-items: center;
+  height: 40px;
   gap: 10px;
-  padding: 0 10px;
-  min-width: 40px;
+  padding: 0 10px !important;
+  min-width: fit-content !important;
   justify-content: center;
+  background-color: var(--shell-component-bg);
+  outline: var(--shell-component-outline) 1px solid;
+  outline-offset: -1px;
+  justify-content: center;
+}
+
+div.shell div.status-area {
+  display: flex;
+  justify-content: end;
 }
 
 div.shell div.taskbar div.tray-icons div.icon,
@@ -121,11 +136,11 @@ div.shell div.taskbar > *:not(.opened-apps) {
   min-width: fit-content;
 }
 
-div.shell div.shell div.taskbar button.menu-trigger.active {
+div.shell div.taskbar button.menu-trigger.active {
   background-color: var(--accent-textual) !important;
 }
 
-div.shell div.shell div.taskbar button.menu-trigger.active span {
+div.shell div.taskbar button.menu-trigger.active span {
   color: var(--accent-textual-fg) !important;
 }
 

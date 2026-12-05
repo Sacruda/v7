@@ -1,0 +1,45 @@
+#arcShell div.taskbar div.control-center-popup {
+  --w: 300px;
+  --h: 350px;
+  position: absolute;
+  top: calc(0px - var(--h) - 10px);
+  width: var(--w);
+  height: var(--h);
+  background-color: var(--win-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: var(--border);
+  border-radius: var(--win-border-rad);
+  margin-top: 20px;
+  opacity: 0;
+  pointer-events: none !important;
+  overflow: hidden;
+  transition:
+    scale 0.2s,
+    margin 0.2s,
+    opacity 0.2s;
+  padding: 10px;
+}
+
+.theme-light div.taskbar div.control-center-popup::before {
+  opacity: 0.1;
+}
+
+#arcShell div.taskbar div.control-center-popup:not(.opened) * {
+  pointer-events: none !important;
+}
+
+#arcShell div.taskbar div.control-center-popup > div {
+  border-radius: 10px;
+  box-shadow: var(--secondary-box-shadow);
+  outline: var(--shell-component-outline) 1px solid;
+  outline-offset: -1px;
+  background-color: var(--shell-component-bg);
+}
+
+#arcShell div.taskbar div.control-center-popup.opened {
+  opacity: 1;
+  margin-top: 0;
+  pointer-events: initial !important;
+  /** Don't remove the below scale call, it glitches out otherwise. */
+  scale: 1;
+}

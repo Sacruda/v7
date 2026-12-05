@@ -1,4 +1,5 @@
 import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
+import type { ShellFlyout } from "./types";
 
 export function ShellFlyouts(runtime: IShellRuntime) {
   return [
@@ -19,7 +20,7 @@ export function ShellFlyouts(runtime: IShellRuntime) {
     {
       dispatchId: "calendar",
       flyoutSelector: "div.calendar-popup",
-      buttonSelector: "button.action-center-button",
+      buttonSelector: "button.clock-button",
       openedStore: runtime.calendarOpened,
     },
     {
@@ -28,5 +29,11 @@ export function ShellFlyouts(runtime: IShellRuntime) {
       buttonSelector: "button.workspace-manager-button",
       openedStore: runtime.workspaceManagerOpened,
     },
-  ];
+    {
+      dispatchId: "control-center",
+      flyoutSelector: "div.control-center-popup",
+      buttonSelector: "button.status-area-button",
+      openedStore: runtime.controlCenterOpened,
+    },
+  ] satisfies ShellFlyout[];
 }

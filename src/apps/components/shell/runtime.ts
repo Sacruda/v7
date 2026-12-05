@@ -20,6 +20,7 @@ import type { ShellFlyout } from "./types";
 export class ShellRuntime extends AppProcess implements IShellRuntime {
   public startMenuOpened = Store<boolean>(false);
   public actionCenterOpened = Store<boolean>(false);
+  public controlCenterOpened = Store<boolean>(false);
   public workspaceManagerOpened = Store<boolean>(false);
   public calendarOpened = Store<boolean>(false);
   public stackBusy = Store<boolean>(false);
