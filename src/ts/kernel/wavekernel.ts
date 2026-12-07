@@ -1,5 +1,10 @@
 import type { IStateHandler } from "$interfaces/IStateHandler";
-import type { IWaveKernel, KernelOperationLogItem, KernelOpModuleName, KernelOpModuleType } from "$interfaces/IWaveKernel";
+import {
+  type IWaveKernel,
+  type KernelOperationLogItem,
+  type KernelOpModuleName,
+  type KernelOpModuleType
+} from "$interfaces/IWaveKernel";
 import type { IStackKernelModule } from "$interfaces/modules/IStackKernelModule";
 import { __Console__ } from "$ts/console";
 import { SacrudaVersion, SetCurrentKernel, SysDispatch, UpdateKernelExports } from "$ts/env";
@@ -13,6 +18,7 @@ import { LogLevel, ShortLogLevelCaptions, type LogItem } from "../../types/share
 import { handleGlobalErrors } from "../error";
 import { InitProcess } from "./init";
 import { EchoIntro } from "./intro";
+import { KernelOperationsOverlay } from "./koo";
 import { KernelModules } from "./module/store";
 import { prematurePanic } from "./premature";
 
@@ -30,6 +36,7 @@ export class WaveKernel implements IWaveKernel {
   public ARCOS_BUILD = "";
   public ARCOS_LICENSE = "not here yet";
   public PREMATURE = true;
+  private TEMP_KOPS_OVERLAY?: HTMLDivElement;
 
   constructor() {
     this.startMs = Date.now();
@@ -44,6 +51,7 @@ export class WaveKernel implements IWaveKernel {
       win.JsExec = JsExec;
     }
 
+    KernelOperationsOverlay.CreateKOpsOverlay();
     this.LogOperation("kernel", "$", "constructor");
   }
 
@@ -163,5 +171,7 @@ export class WaveKernel implements IWaveKernel {
       module,
       event,
     });
+
+    KernelOperationsOverlay.BlinkKOpDot(modType, module, event);
   }
 }

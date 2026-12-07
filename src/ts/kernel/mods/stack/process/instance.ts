@@ -1,6 +1,6 @@
 import type { IProcess, IProcessDispatch } from "$interfaces/IProcess";
 import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
-import { Env, Fs, Stack } from "$ts/env";
+import { Env, Fs, Kernel, Stack } from "$ts/env";
 import { Log } from "$ts/logging";
 import { calculateMemory } from "$ts/util";
 import { LogLevel } from "$types/shared/logging";
@@ -51,6 +51,8 @@ export class Process implements IProcess {
   }
 
   public async __start(): Promise<any> {
+    Kernel.LogOperation("kproc", "$", "__start");
+
     this.STATE = "starting";
     this.Log(`STARTING PROCESS`);
 
@@ -65,6 +67,7 @@ export class Process implements IProcess {
   }
 
   public async __stop(): Promise<any> {
+    Kernel.LogOperation("kproc", "$", "__stop");
     this.STATE = "stopping";
     this.Log(`STOPPING PROCESS`);
 
@@ -76,6 +79,7 @@ export class Process implements IProcess {
   }
 
   async killSelf() {
+    Kernel.LogOperation("kproc", "$", "killSelf");
     if (this._disposed) return;
     this.Log(`Killing self (PID ${this.pid})`);
 
@@ -91,6 +95,7 @@ export class Process implements IProcess {
   }
 
   async requestFileLock(path: string) {
+    Kernel.LogOperation("kproc", "$", "requestFileLock");
     this.Log(`Requesting file lock for '${path}'`);
 
     try {
@@ -103,6 +108,7 @@ export class Process implements IProcess {
   }
 
   async unlockFile(path: string) {
+    Kernel.LogOperation("kproc", "$", "unlockFile");
     this.Log(`Requesting file unlock for '${path}'`);
 
     try {
@@ -115,6 +121,7 @@ export class Process implements IProcess {
   }
 
   setSource(source: string) {
+    Kernel.LogOperation("kproc", "$", "setSource");
     this.sourceUrl = `src/${source.split("/src/")[1]}`;
   }
 }

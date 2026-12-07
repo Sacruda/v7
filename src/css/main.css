@@ -177,3 +177,75 @@ div.system-print-area {
     }
   }
 }
+
+div.temp-kops-overlay {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px;
+  border: var(--win-border);
+  outline: var(--win-bg) 1px solid;
+  border-radius: 6px;
+  display: flex;
+  width: fit-content;
+  max-width: 350px;
+  gap: 4px;
+  flex-wrap: wrap;
+  z-index: 1000;
+  background-color: var(--win-bg);
+}
+
+div.temp-kops-overlay div.kops-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--clr-red-bg);
+  z-index: 1000;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 8px;
+  line-height: 20px;
+}
+
+div.temp-kops-overlay div.kops-dot.active {
+  background-color: var(--clr-red-fg);
+}
+
+div.temp-kops-overlay div.kops-dot.type-kmod.active {
+  background-color: var(--clr-orange-fg);
+}
+
+div.temp-kops-overlay div.kops-dot.type-kernel.active {
+  background-color: var(--clr-green-fg);
+}
+
+div.temp-kops-overlay div.kops-dot.type-kproc.active {
+  background-color: var(--clr-aqua-fg);
+}
+
+div.temp-kops-overlay div.kops-dot.type-dom.active {
+  background-color: var(--clr-purple-fg);
+}
+
+div.temp-kops-overlay div.kops-dot.type-kmod {
+  background-color: var(--clr-orange-bg);
+}
+
+div.temp-kops-overlay div.kops-dot.type-kernel {
+  background-color: var(--clr-green-bg);
+}
+
+div.temp-kops-overlay div.kops-dot.type-kproc {
+  background-color: var(--clr-aqua-bg);
+}
+
+div.temp-kops-overlay div.kops-dot.type-dom {
+  background-color: var(--clr-purple-bg);
+}
+
+div.temp-kops-overlay div.kops-dot:not(.active) {
+  transition: background-color 0.2s;
+}

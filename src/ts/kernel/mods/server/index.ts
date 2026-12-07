@@ -47,6 +47,7 @@ export class ServerManagerKernelModule extends KernelModule implements IServerMa
   }
 
   public GetConn<T extends IServerConnector>(id: string, token: "" | string = ""): T {
+    Kernel.LogOperation("kmod", "server", "GetConn");
     this._store[token] ??= [];
 
     let instance = this._store[token]?.find((i) => i.name === id) as T;

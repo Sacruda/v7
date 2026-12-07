@@ -286,7 +286,6 @@ export class StackKernelModule extends KernelModule implements IStackKernelModul
     Kernel.LogOperation("kmod", "stack", "ConnectDispatch");
 
     const proc = this.getProcess(pid);
-
     if (!proc || !proc.dispatch) return undefined;
 
     return proc.dispatch;
