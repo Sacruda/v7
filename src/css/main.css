@@ -193,6 +193,12 @@ div.temp-kops-overlay {
   flex-wrap: wrap;
   z-index: 1000;
   background-color: var(--win-bg);
+
+  cursor: grab;
+
+  &.neodrag-dragging {
+    cursor: grabbing;
+  }
 }
 
 div.temp-kops-overlay div.kops-dot {

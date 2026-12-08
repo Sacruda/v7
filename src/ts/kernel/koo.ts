@@ -1,5 +1,6 @@
 import type { KernelOpModuleType, KernelOpModuleName } from "$interfaces/IWaveKernel";
 import { HtmlUtil } from "$ts/util/html";
+import { Draggable } from "@neodrag/vanilla";
 
 export class KernelOperationsOverlay {
   public static KOPS_OVERLAY?: HTMLDivElement;
@@ -8,10 +9,12 @@ export class KernelOperationsOverlay {
     const klog = HtmlUtil.GetKernelLog();
     const div = document.createElement("div");
 
-    div.className = "temp-kops-overlay";
+    div.classList.add("temp-kops-overlay");
     div.id = "kOpsOverlay";
 
-    document.body.append(div);
+    const draggableDiv = new Draggable(div);
+
+    document.body.append(draggableDiv.node);
     this.KOPS_OVERLAY = div;
   }
 
