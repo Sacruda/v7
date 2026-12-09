@@ -20,6 +20,8 @@ export interface FriendRequestListItem {
   otherUser?: PublicUserInfo;
   isSent: boolean;
   status: FriendRequestStatus;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface FriendClientListItem {

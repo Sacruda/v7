@@ -1,9 +1,10 @@
 import type { IServerConnector } from "$interfaces/modules/IServerManager";
-import { Env } from "$ts/env";
+import { Env, Kernel } from "$ts/env";
 import { Log } from "$ts/logging";
 import { LogLevel } from "$types/shared/logging";
 import type { AxiosInstance } from "axios";
 import { Backend } from "../axios";
+import { __Console__ } from "$ts/console";
 
 export abstract class ServerConnector implements IServerConnector {
   protected prefix: string = "";
@@ -30,8 +31,19 @@ export abstract class ServerConnector implements IServerConnector {
       },
     });
 
-    backend.interceptors.request.use((config) => {
-      config.headers.set("X-Request-ID", Env.get("dispatch_sock_id"));
+    backend.interceptors.request.use(
+      (config) => {
+        config.headers.set("X-Request-ID", Env.get("dispatch_sock_id"));
+        return config;
+      },
+      (error) => {
+        __Console__.log(error);
+        return false;
+      }
+    );
+
+    backend.interceptors.response.use((config) => {
+      Kernel.LogOperation("dom", "server", config.config?.responseType ?? "axios_call");
       return config;
     });
 

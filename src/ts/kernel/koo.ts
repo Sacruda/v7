@@ -2,6 +2,16 @@ import type { KernelOpModuleType, KernelOpModuleName } from "$interfaces/IWaveKe
 import { HtmlUtil } from "$ts/util/html";
 import { Draggable } from "@neodrag/vanilla";
 
+/**
+ * KernelOperationsOverlay
+ * =======================
+ * 
+ * A proof-of-concept to present kernel operation activity in a graphical way.
+ * To enable this POC:
+ * 
+ * - Call KernelOperationsOverlay.CreateKOpsOverlay in WaveKernel._init
+ * - Call KernelOperationsOverlay.BlinkKOpDot in WaveKernel.LogOperation
+ */
 export class KernelOperationsOverlay {
   public static KOPS_OVERLAY?: HTMLDivElement;
 

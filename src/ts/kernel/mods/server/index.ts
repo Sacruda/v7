@@ -180,8 +180,11 @@ export class ServerManagerKernelModule extends KernelModule implements IServerMa
       this.connected = true;
       localStorage.setItem(this.CURRENT_LOCALSTORAGE_KEY, server.url);
 
+      const oldInterceptors = Backend.interceptors;
+
       Backend.defaults.params = server.authCode ? { authcode: server.authCode } : {};
       Backend.defaults.baseURL = server.url;
+      Backend.interceptors = oldInterceptors;
       this._store = {};
 
       if (!server.system) document.title = `Sacruda - ${server.name || new URL(server.url).hostname}`;

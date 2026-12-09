@@ -52,3 +52,52 @@
   background-color: var(--clr-purple-bg) !important;
   color: var(--clr-purple-fg) !important;
 }
+
+
+.clr-red-invert,
+.clr-red-invert * {
+  background-color: var(--clr-red-fg) !important;
+  color: var(--clr-red-bg) !important;
+}
+
+.clr-green-invert,
+.clr-green-invert * {
+  background-color: var(--clr-green-fg) !important;
+  color: var(--clr-green-bg) !important;
+}
+
+.clr-yellow-invert,
+.clr-yellow-invert * {
+  background-color: var(--clr-yellow-fg) !important;
+  color: var(--clr-yellow-bg) !important;
+}
+
+.clr-orange-invert,
+.clr-orange-invert * {
+  background-color: var(--clr-orange-fg) !important;
+  color: var(--clr-orange-bg) !important;
+}
+
+.clr-blue-invert,
+.clr-blue-invert * {
+  background-color: var(--clr-blue-fg) !important;
+  color: var(--clr-blue-bg) !important;
+}
+
+.clr-aqua-invert,
+.clr-aqua-invert * {
+  background-color: var(--clr-aqua-fg) !important;
+  color: var(--clr-aqua-bg) !important;
+}
+
+.clr-magenta-invert,
+.clr-magenta-invert * {
+  background-color: var(--clr-magenta-fg) !important;
+  color: var(--clr-magenta-bg) !important;
+}
+
+.clr-purple-invert,
+.clr-purple-invert * {
+  background-color: var(--clr-purple-fg) !important;
+  color: var(--clr-purple-bg) !important;
+}

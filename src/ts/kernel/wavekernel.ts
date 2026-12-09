@@ -3,7 +3,7 @@ import {
   type IWaveKernel,
   type KernelOperationLogItem,
   type KernelOpModuleName,
-  type KernelOpModuleType
+  type KernelOpModuleType,
 } from "$interfaces/IWaveKernel";
 import type { IStackKernelModule } from "$interfaces/modules/IStackKernelModule";
 import { __Console__ } from "$ts/console";
@@ -18,7 +18,6 @@ import { LogLevel, ShortLogLevelCaptions, type LogItem } from "../../types/share
 import { handleGlobalErrors } from "../error";
 import { InitProcess } from "./init";
 import { EchoIntro } from "./intro";
-import { KernelOperationsOverlay } from "./koo";
 import { KernelModules } from "./module/store";
 import { prematurePanic } from "./premature";
 
@@ -51,7 +50,6 @@ export class WaveKernel implements IWaveKernel {
       win.JsExec = JsExec;
     }
 
-    KernelOperationsOverlay.CreateKOpsOverlay();
     this.LogOperation("kernel", "$", "constructor");
   }
 
@@ -171,7 +169,5 @@ export class WaveKernel implements IWaveKernel {
       module,
       event,
     });
-
-    KernelOperationsOverlay.BlinkKOpDot(modType, module, event);
   }
 }

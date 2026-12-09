@@ -1,10 +1,12 @@
 <script lang="ts">
   import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
+  import type { IFriendsService } from "$interfaces/services/IFriendsService";
   import type { IGlobalDispatch } from "$interfaces/services/IGlobalDispatch";
   import ServiceGate from "$lib/ServiceGate.svelte";
   import { Daemon } from "$ts/env";
   import ControlCenter from "./StatusArea/ControlCenter.svelte";
   import DispatchStatus from "./StatusArea/DispatchStatus.svelte";
+  import FriendsOnlineStatus from "./StatusArea/FriendsOnlineStatus.svelte";
   import Battery from "./StatusTray/Battery.svelte";
   import StackBusy from "./StatusTray/StackBusy.svelte";
 
@@ -20,6 +22,11 @@
     class:active={$controlCenterOpened}
     onclick={() => ($controlCenterOpened = !$controlCenterOpened)}
   >
+    <ServiceGate id="FriendsSvc">
+      {#snippet ifActive(service: IFriendsService)}
+        <FriendsOnlineStatus {service} />
+      {/snippet}
+    </ServiceGate>
     <ServiceGate id="GlobalDispatch">
       {#snippet ifActive(service: IGlobalDispatch)}
         <DispatchStatus {service} />
