@@ -6,12 +6,11 @@
   import { onMount } from "svelte";
 
   let { friend, service }: { friend: FriendClientListItem; service: IFriendsService } = $props();
-  let lastActiveStr = $state<string>("");
+  let lastActiveStr = $state<string>(`Active ${dayjs(friend.lastActive).fromNow()}`);
 
   onMount(() => {
     const interval = setInterval(() => {
       lastActiveStr = `Active ${dayjs(friend.lastActive).fromNow()}`;
-      console.log(lastActiveStr, friend, dayjs(friend.lastActive));
     }, 1000);
 
     return () => clearInterval(interval);

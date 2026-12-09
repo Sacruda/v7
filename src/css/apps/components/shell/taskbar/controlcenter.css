@@ -13,6 +13,9 @@
   opacity: 0;
   pointer-events: none !important;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
   transition:
     scale 0.2s,
     margin 0.2s,
@@ -69,4 +72,93 @@
 #arcShell div.taskbar div.control-center-popup div.control-center-pill p.state {
   font-size: 14px;
   line-height: 14px;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list {
+  height: 0;
+  flex-grow: 1;
+  padding: 15px;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.header h1 {
+  font-weight: bold;
+  opacity: 0.5;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list p.empty-list {
+  margin: 60px 0;
+  text-align: center;
+  opacity: 0.2;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item p.when {
+  opacity: 0.5;
+  font-size: 12px;
+  line-height: 12px;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item h1 {
+  line-height: 14px;
+  margin-bottom: 3px;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item > div + div {
+  margin-left: 8px;
+  width: 0;
+  flex-grow: 1;
+  height: fit-content;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item > div * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item button.lucide {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background-color: transparent;
+  border-radius: 4px;
+  opacity: 0;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item button.lucide:hover {
+  background-color: var(--button-glass-bg);
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item button.lucide:active {
+  background-color: var(--button-glass-active-bg);
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item:hover {
+  background-color: var(--button-glass-bg);
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item:hover button.lucide {
+  opacity: 1;
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item button.lucide.accept {
+  color: var(--clr-green-fg);
+}
+
+#arcShell div.taskbar div.control-center-popup div.friends-list div.list-item button.lucide.reject {
+  color: var(--clr-red-fg);
 }

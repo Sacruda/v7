@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
   import type { IFriendsService } from "$interfaces/services/IFriendsService";
+  import SymbolicToggle from "$lib/Window/SymbolicToggle.svelte";
   import FriendRequestsList from "./FriendsList/FriendRequestsList.svelte";
   import OnlineFriendsList from "./FriendsList/OnlineFriendsList.svelte";
 
@@ -19,23 +20,22 @@
         Received friend requests
       {/if}
     </h1>
-    <div class="toggle">
-      <button
-        class="lucide icon-users-round"
-        title="Online friends"
-        class:selected={selected === "online"}
-        onclick={() => (selected = "online")}
-        aria-label="Online friends"
-      ></button>
-      <button
-        class="lucide icon-hourglass"
-        title="Friend requests"
-        class:selected={selected === "requests"}
-        onclick={() => (selected = "requests")}
-        aria-label="Friend requests"
-        class:has-requests={$PendingReceivedFriendRequests?.length}
-      ></button>
-    </div>
+    <SymbolicToggle
+      bind:selected
+      items={{
+        online: {
+          icon: "users-round",
+          title: "Online friends",
+        },
+        requests: {
+          icon: "hourglass",
+          title: "Friend requests",
+          classes: {
+            "has-requests": !!$PendingReceivedFriendRequests?.length,
+          },
+        },
+      }}
+    ></SymbolicToggle>
   </div>
   <div class="items">
     {#if selected === "requests"}

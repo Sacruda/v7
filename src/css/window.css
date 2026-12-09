@@ -21,6 +21,7 @@
 @import url("./window/psa.css");
 @import url("./window/utiltable.css");
 @import url("./window/sidebar/symbolic.css");
+@import url("./window/symbolictoggle.css");
 
 div.window:not(.core) {
   position: absolute;
