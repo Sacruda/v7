@@ -223,6 +223,7 @@ export class AppRegistrationUserContext extends UserContext implements IAppRegis
     }
 
     await Promise.all(promises);
+    await Daemon.getShell()?.refreshStartMenu();
 
     SysDispatch.dispatch("startmenu-refresh");
     gli?.stop?.();

@@ -31,12 +31,7 @@ export class RenameItemRuntime extends AppProcess implements IRenameItemRuntime 
   //#endregion
 
   async rename() {
-    try {
-      await Fs.moveItem(this.path, join(this.parentDir, this.newName()));
-    } catch {
-      // silently error
-    }
-
+    await Fs.moveItem(this.path, join(this.parentDir, this.newName()));
     this.closeWindow();
   }
 }

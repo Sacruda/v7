@@ -13,7 +13,7 @@
   const userReports = props.reports.filter((r) => r.authorId === props.user._id);
 </script>
 
-<div class="table-wrapper report-list shrink">
+<div class="utility-table-wrapper report-list shrink">
   <table>
     <thead>
       <tr>

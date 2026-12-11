@@ -1,5 +1,10 @@
 import type { IStateHandler } from "$interfaces/IStateHandler";
-import type { IWaveKernel, KernelOperationLogItem, KernelOpModuleName, KernelOpModuleType } from "$interfaces/IWaveKernel";
+import {
+  type IWaveKernel,
+  type KernelOperationLogItem,
+  type KernelOpModuleName,
+  type KernelOpModuleType,
+} from "$interfaces/IWaveKernel";
 import type { IStackKernelModule } from "$interfaces/modules/IStackKernelModule";
 import { __Console__ } from "$ts/console";
 import { SacrudaVersion, SetCurrentKernel, SysDispatch, UpdateKernelExports } from "$ts/env";
@@ -30,6 +35,7 @@ export class WaveKernel implements IWaveKernel {
   public ARCOS_BUILD = "";
   public ARCOS_LICENSE = "not here yet";
   public PREMATURE = true;
+  private TEMP_KOPS_OVERLAY?: HTMLDivElement;
 
   constructor() {
     this.startMs = Date.now();

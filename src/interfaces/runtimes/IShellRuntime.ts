@@ -9,6 +9,7 @@ import type { IAppProcess } from "../IAppProcess";
 export interface IShellRuntime extends IAppProcess {
   startMenuOpened: ReadableStore<boolean>;
   actionCenterOpened: ReadableStore<boolean>;
+  controlCenterOpened: ReadableStore<boolean>;
   workspaceManagerOpened: ReadableStore<boolean>;
   calendarOpened: ReadableStore<boolean>;
   stackBusy: ReadableStore<boolean>;

@@ -46,7 +46,7 @@
     </button>
   {/each}
 </div>
-<div class="table-wrapper beta-container shrink" class:loading>
+<div class="utility-table-wrapper beta-container shrink" class:loading>
   {#if loading}
     <Spinner height={32} />
   {:else if selectedItem}

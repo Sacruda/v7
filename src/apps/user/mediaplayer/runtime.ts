@@ -495,16 +495,14 @@ export class MediaPlayerRuntime extends AppProcess implements IMediaPlayerRuntim
 
     if (!path) return;
 
-    try {
-      await Fs.writeFile(path, textToBlob(playlist, "text/plain"));
+    await Fs.writeFile(path, textToBlob(playlist, "text/plain"));
 
-      const queueIndex = this.queueIndex();
-      this.Loaded.set(false);
-      this.queue.set(queue);
-      this.queueIndex.set(0);
-      if (!queueIndex) this.handleSongChange(0);
-      this.playlistPath.set(path);
-    } catch {}
+    const queueIndex = this.queueIndex();
+    this.Loaded.set(false);
+    this.queue.set(queue);
+    this.queueIndex.set(0);
+    if (!queueIndex) this.handleSongChange(0);
+    this.playlistPath.set(path);
   }
 
   async readPlaylist(path: string) {

@@ -18,7 +18,7 @@ export class BasicCommand extends TerminalProcess {
     this.engine = await ArcBasicEngine.FromSource(filename, {
       ...ArcTermBasicConfig(term),
       debug: !!flags.debug,
-      slowdown: +flags.slowdown || 10,
+      slowdown: Number.isFinite(+flags.slowdown) && flags.slowdown !== true && flags.slowdown !== "" ? Math.max(+flags.slowdown, 0) : 10,
     });
 
     this.rl?.println("");

@@ -152,16 +152,14 @@ export class MessagingAppRuntime extends AppProcess implements IMessagingAppRunt
 
     this.messageFromFile = true;
 
-    try {
-      const contents = await Fs.readFile(path);
-      if (!contents) return this.closeWindow();
+    const contents = await Fs.readFile(path);
+    if (!contents) return this.closeWindow();
 
-      const json = tryJsonParse(arrayBufferToText(contents));
-      if (typeof json === "string") return this.closeWindow();
+    const json = tryJsonParse(arrayBufferToText(contents));
+    if (typeof json === "string") return this.closeWindow();
 
-      this.message.set(json as ExpandedMessage);
-      this.windowTitle.set(path);
-    } catch {}
+    this.message.set(json as ExpandedMessage);
+    this.windowTitle.set(path);
   }
 
   //#endregion
@@ -281,13 +279,11 @@ export class MessagingAppRuntime extends AppProcess implements IMessagingAppRunt
       this.pid
     );
 
-    try {
-      await Fs.writeFile(path, textToBlob(JSON.stringify(message, null, 2)), (progress) => {
-        prog?.show();
-        prog?.setDone(progress.value);
-        prog?.setMax(progress.max);
-      });
-    } catch {}
+    await Fs.writeFile(path, textToBlob(JSON.stringify(message, null, 2)), (progress) => {
+      prog?.show();
+      prog?.setDone(progress.value);
+      prog?.setMax(progress.max);
+    });
 
     await prog?.stop();
   }
@@ -459,22 +455,18 @@ export class MessagingAppRuntime extends AppProcess implements IMessagingAppRunt
     this.Log(`readAttachment: ${attachment._id}, ${messageId}`);
 
     const path = `T:/Apps/${this.app.id}/${messageId}/${attachment.filename}`;
+    const existing = await Fs.readFile(path);
+    if (existing) return existing;
 
-    try {
-      const existing = await Fs.readFile(path);
+    const contents = await this.service.readAttachment(messageId, attachment._id, (progress) => {
+      prog?.show();
+      prog?.setType("size");
+      prog?.setDone(0);
+      prog?.setMax(progress.max + 1);
+      prog?.setDone(progress.value);
+    });
 
-      if (existing) return existing;
-
-      const contents = await this.service.readAttachment(messageId, attachment._id, (progress) => {
-        prog?.show();
-        prog?.setType("size");
-        prog?.setDone(0);
-        prog?.setMax(progress.max + 1);
-        prog?.setDone(progress.value);
-      });
-
-      return contents;
-    } catch {}
+    return contents;
   }
 
   async openAttachment(attachment: MessageAttachment, messageId: string) {
@@ -515,11 +507,8 @@ export class MessagingAppRuntime extends AppProcess implements IMessagingAppRunt
       return;
     }
 
-    try {
-      await Fs.createDirectory(getParentDirectory(path));
-      await Fs.writeFile(path, arrayBufferToBlob(contents, attachment.mimeType));
-    } catch {}
-
+    await Fs.createDirectory(getParentDirectory(path));
+    await Fs.writeFile(path, arrayBufferToBlob(contents, attachment.mimeType));
     await Daemon?.files?.openFile(path);
   }
 

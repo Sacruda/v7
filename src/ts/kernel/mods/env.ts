@@ -31,7 +31,6 @@ export class EnvironmentKernelModule extends KernelModule implements IEnvironmen
 
     try {
       const stringified = typeof value === "object" ? JSON.stringify(value, null, 2) : value;
-
       if (stringified === null || stringified === undefined) return false;
 
       this.store.set(key, stringified);

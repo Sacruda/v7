@@ -1,6 +1,5 @@
 @import url("./newexecutequery/overlays/selectcolumns.css");
 @import url("./newexecutequery/whereclause.css");
-@import url("./newexecutequery/tables.css");
 
 #NewExecuteQuery > div.body {
   padding: 0;

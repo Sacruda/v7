@@ -12,17 +12,22 @@ import type { Unsubscriber } from "$types/shared/writable";
 import type { GlobalDispatchClient, GlobalDispatchState } from "$types/system/dispatch";
 import type { UserPreferences } from "$types/user";
 import io, { Socket } from "socket.io-client";
+import { GD_EVENTS, type GlobalDispatchEventType } from "./store";
 
 export class GlobalDispatch extends BaseService implements IGlobalDispatch {
   stackUnsubscribe?: Unsubscriber;
-  client: Socket | undefined;
+  #client: Socket | undefined;
   authorized = false;
   public ConnectionState = Store<GlobalDispatchState>("connecting");
 
+  get socketId() {
+    return this.#client?.id;
+  }
+
   //#region LIFECYCLE
 
-  constructor(pid: number, parentPid: number, name: string, host: IServiceHost) {
-    super(pid, parentPid, name, host);
+  constructor(pid: number, parentPid: number, name: string, host: IServiceHost, initBroadcast?: (msg: string) => void) {
+    super(pid, parentPid, name, host, initBroadcast);
 
     window.addEventListener("beforeunload", () => {
       this.stop();
@@ -33,18 +38,18 @@ export class GlobalDispatch extends BaseService implements IGlobalDispatch {
 
   async start() {
     this.initBroadcast?.("Connecting global dispatch");
-    this.client = io(Server.url, { transports: ["websocket"] });
-    this.client.on("connect", () => {
+    this.#client = io(Server.url, { transports: ["websocket"] });
+    this.#client.on("connect", () => {
       this.ConnectionState.set("connecting");
       this.connected();
     });
 
-    this.client.on("kicked", () => {
+    this.#client.on("kicked", () => {
       const daemon = Stack.getProcess<IUserDaemon>(+Env.get("userdaemon_pid"));
       daemon?.power?.logoff();
     });
 
-    this.client.on("disconnect", (reason) => {
+    this.#client.on("disconnect", (reason) => {
       if (reason === "transport error" || reason === "transport close" || reason === "ping timeout") {
         this.ConnectionState.set("disconnected");
       }
@@ -55,11 +60,11 @@ export class GlobalDispatch extends BaseService implements IGlobalDispatch {
     broadcast?.("Stopping development environment");
 
     return new Promise<void>((resolve) => {
-      this.client?.once("disconnect", () => resolve());
-      this.client?.disconnect();
+      this.#client?.once("disconnect", () => resolve());
+      this.#client?.disconnect();
       this.stackUnsubscribe?.();
 
-      if (this.client?.disconnected) resolve();
+      if (this.#client?.disconnected) resolve();
     });
   }
 
@@ -67,20 +72,20 @@ export class GlobalDispatch extends BaseService implements IGlobalDispatch {
 
   async connected() {
     this.Log(`Connected, authorizing using token`);
-    this.client?.emit("authorize", Daemon!.token);
+    this.#client?.emit("authorize", Daemon!.token);
 
     await new Promise<void>((resolve, reject) => {
-      this.client?.once("authorized", () => {
+      this.#client?.once("authorized", () => {
         this.Log(`Global Dispatch is good to go :D`);
 
-        Env.set("dispatch_sock_id", this.client?.id);
+        Env.set("dispatch_sock_id", this.#client?.id);
         this.authorized = true;
         this.enableListener();
         this.ConnectionState.set("connected");
         resolve();
       });
 
-      this.client?.once("auth-failed", () => {
+      this.#client?.once("auth-failed", () => {
         this.Log(`The server rejected our token :(`);
 
         reject();
@@ -106,14 +111,15 @@ export class GlobalDispatch extends BaseService implements IGlobalDispatch {
     });
   }
 
-  subscribe<T extends Array<any> = any[]>(event: string, callback: (...data: T) => void) {
+  subscribe<T extends Array<any> = any[]>(event: GlobalDispatchEventType, callback: (...data: T) => void) {
+    if (!GD_EVENTS.includes(event)) throw new Error(`Invalid GD subscription '${event}'`);
     this.Log(`Subscribing to event ${event}`);
-    this.client?.on(event, (...data: T) => callback(...data));
+    this.#client?.on(event, (...data: T) => callback(...data));
   }
 
   emit(event: string, ...data: any[]) {
     this.Log(`Emitting event ${event} to all other user clients`);
-    this.client?.emit("user-dispatch", event, ...data);
+    this.#client?.emit("user-dispatch", event, ...data);
   }
 
   async getClients(): Promise<GlobalDispatchClient[]> {

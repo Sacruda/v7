@@ -25,13 +25,9 @@
       driveLetter = getDriveLetter(v, false);
 
       const driveIdentifier = getDriveLetter(v, true);
-
       if (driveIdentifier) {
-        try {
-          drive = Fs.getDriveByLetter(driveIdentifier.slice(0, -1), false);
-
-          driveLabel = drive?.label || "";
-        } catch {}
+        drive = Fs.getDriveByLetter(driveIdentifier.slice(0, -1), false);
+        driveLabel = drive?.label || "";
       }
 
       proxy = Fs.tryGetProxyInfo(v, true);

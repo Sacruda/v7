@@ -1,8 +1,10 @@
 import "dseg/css/dseg.css";
 import "./css/main.css";
+import { createAxiosOverlay } from "$ts/kernel/mods/server/axios";
 
 // CODE EXECUTION STARTS HERE
 async function Main() {
+  // createAxiosOverlay();
   const { WaveKernel } = await import("$ts/kernel/wavekernel");
   const kernel = new WaveKernel();
 
