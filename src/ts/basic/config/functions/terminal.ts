@@ -3,6 +3,7 @@ import { EnvFn } from "$ts/basic/functions/env";
 import { FsreadFn } from "$ts/basic/functions/fsread";
 import { InputFn } from "$ts/basic/functions/input";
 import { MathFn } from "$ts/basic/functions/math";
+import { NowFn } from "$ts/basic/functions/now";
 import { PrefFn } from "$ts/basic/functions/pref";
 import { TypeofFn } from "$ts/basic/functions/typeof";
 import { UuidFn } from "$ts/basic/functions/uuid";
@@ -16,5 +17,6 @@ export function BasicTerminalFunctions(term: IArcTerminal) {
     uuid: UuidFn(),
     pref: PrefFn(),
     typeof: TypeofFn(),
+    now: NowFn(),
   };
 }
