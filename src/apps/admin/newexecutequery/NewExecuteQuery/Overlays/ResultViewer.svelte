@@ -18,6 +18,7 @@
     { column: "_id", dataType: "objectid", normalizedType: "string", required: true },
     ...$selectedColumns[$selectedCollection].filter((c) => c.column !== "_id"),
   ]);
+  let wrapped = $state<string[]>([]);
 </script>
 
 <div class="query-result utility-table-wrapper">
@@ -36,7 +37,17 @@
       <thead>
         <tr>
           {#each COLUMNS as info (info.column)}
-            <th>{info.column}</th>
+            <th
+              >{info.column}
+              <input
+                type="checkbox"
+                name={info.column}
+                id=""
+                bind:group={wrapped}
+                value={info.column}
+                title="Check this box to enable multi-line for '{info.column}'"
+              />
+            </th>
           {/each}
         </tr>
       </thead>
@@ -46,6 +57,7 @@
             {#each COLUMNS as info (info.column)}
               <td
                 class:conceiled={$conceiled && info.sensitive}
+                class:wrapped={wrapped.includes(info.column)}
                 use:contextMenu={[
                   [
                     {
