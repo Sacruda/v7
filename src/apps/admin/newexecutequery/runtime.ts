@@ -386,7 +386,7 @@ export class NewExecuteQueryRuntime extends AppProcess implements INewExecuteQue
   }
 
   IsIncomplete(where: DbQueryWhere) {
-    return !where.columnName || !where.mode || !!(where.relational && !where.valueFromColumn?.columnName);
+    return where && (!where.columnName || !where.mode || !!(where.relational && !where.valueFromColumn?.columnName));
   }
 
   CopyMongoQuery(): void {

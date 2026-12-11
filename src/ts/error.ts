@@ -37,7 +37,7 @@ export function handleGlobalErrors() {
     }
 
     Stack.BUSY = "";
-    // Crash(e);
+    Crash(e);
 
     return false;
   }

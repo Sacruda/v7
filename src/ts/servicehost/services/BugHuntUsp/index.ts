@@ -22,7 +22,7 @@ export class BugHuntUserSpaceProcess extends BaseService implements IBugHuntUser
 
   async start() {
     this.initBroadcast?.("Activating Bug Hunt");
-    await this.refreshAllCaches();
+    await this.refreshPrivateCache();
   }
 
   //#endregion
