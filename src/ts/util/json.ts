@@ -1,5 +1,6 @@
 export function tryJsonParse<T = any>(input: any): T {
-  // if (!input) return undefined as T;
+  // test if it's not a valid json string
+  if (typeof input === "string" && !/^[ \t\n\r]*["{\[\-0-9tfn]/.test(input)) return input as T;
 
   try {
     return JSON.parse(input) as T;

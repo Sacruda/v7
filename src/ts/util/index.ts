@@ -140,7 +140,7 @@ export const Gap = (n: number, s = " ") => s.repeat(n);
 export function tryParseInt(input: any, returnsUndefined = false) {
   try {
     const parsed = parseInt(input);
-    if (Number.isNaN(parsed)) throw "";
+    if (Number.isNaN(parsed)) return returnsUndefined ? undefined : input;
 
     return parsed;
   } catch {

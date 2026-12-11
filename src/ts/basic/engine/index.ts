@@ -10,7 +10,13 @@ import { BasicCommand } from "./command";
 import { REGEXES } from "./regex";
 
 export class ArcBasicEngine {
+  private readonly YIELD_BUDGET_MS = 12;
   public source: string[];
+  private lowerSource: string[];
+  private endlingCache = new Map<string, number>();
+  private commandIndex = new Map<string, typeof BasicCommand>();
+  private spacedCommands: (typeof BasicCommand)[] = [];
+  private lastYield = 0;
   public programCounter = 0;
   public jumped = false;
   private variables: Record<string, () => Promise<any>> = {};
@@ -37,6 +43,7 @@ export class ArcBasicEngine {
     this.Log(`Constructing v${config.version}`);
 
     this.source = source.split("\n").map((s) => s.replaceAll(/[\t\r]/g, "").trim());
+    this.lowerSource = this.source.map((s) => s.toLowerCase());
     this.stdin = config.stdin;
     this.stdout = config.stdout;
     this.stderr = config.stderr;
@@ -48,6 +55,39 @@ export class ArcBasicEngine {
     if (config.functions) this.functions = { ...config.functions };
     if (config.commands) this.commands = [...config.commands];
     if (config.slowdown) this.slowdown = config.slowdown;
+
+    this.indexCommands();
+    this.lastYield = performance.now();
+  }
+
+  private indexCommands() {
+    for (const command of this.commands) {
+      const keyword = command.keyword.toLowerCase();
+
+      if (/\s/.test(keyword)) this.spacedCommands.push(command);
+      else if (!this.commandIndex.has(keyword)) this.commandIndex.set(keyword, command);
+    }
+  }
+
+  private findCommand(line: string, firstWord: string): typeof BasicCommand | undefined {
+    const indexed = this.commandIndex.get(firstWord);
+    if (indexed || !this.spacedCommands.length) return indexed;
+
+    const lower = line.toLowerCase();
+    return this.spacedCommands.find((c) => {
+      const keyword = c.keyword.toLowerCase();
+      return lower.startsWith(`${keyword} `) || lower === keyword;
+    });
+  }
+
+  async throttle() {
+    if (this.slowdown > 0) return void (await Sleep(this.slowdown));
+
+    const now = performance.now();
+    if (now - this.lastYield < this.YIELD_BUDGET_MS) return;
+
+    await Sleep(0);
+    this.lastYield = performance.now();
   }
 
   //#region UTILS
@@ -95,20 +135,19 @@ export class ArcBasicEngine {
   async parseLine(line: string) {
     this.Debug(`parseLine: >>${line}<<`);
 
-    await Sleep(this.slowdown);
+    await this.throttle();
 
     if (this.HALT) return;
 
     line = line.trim();
     if (!line || line.startsWith("#")) return; // empty line or comment
 
-    const lower = line.toLowerCase();
-    const command = this.commands.find(
-      (c) => lower.startsWith(`${c.keyword.toLowerCase()} `) || lower === c.keyword.toLowerCase()
-    );
+    const spaceIdx = line.indexOf(" ");
+    const firstWord = (spaceIdx < 0 ? line : line.slice(0, spaceIdx)).toLowerCase();
+    const command = this.findCommand(line, firstWord);
 
     if (!command) {
-      if (lower.startsWith("end")) return;
+      if (firstWord.startsWith("end")) return;
       return this.error(`unknown command ${line.split(" ")[0].toUpperCase()}`, true);
     }
 
@@ -159,7 +198,11 @@ export class ArcBasicEngine {
     this.Debug(`replaceVariables >>${input}<< runFunctions=${runFunctions}`);
 
     if (!input || typeof input !== "string") return input;
-    const getters = [...input.matchAll(REGEXES.VARGET)];
+
+    const hasVars = input.includes("$");
+    if (!hasVars && !input.includes("(")) return input;
+
+    const getters = hasVars ? [...input.matchAll(REGEXES.VARGET)] : [];
 
     for (const getter of getters) {
       const { name, idx, hierarchy } = getter.groups ?? {};
@@ -265,7 +308,7 @@ export class ArcBasicEngine {
 
     setJsonHierarchy(variable, hierarchy, tryParseInt(tryJsonParse(value)));
 
-    await this.setVariable(key, tryJsonStringify(variable, 0));
+    this.variables[key.toLowerCase()] = async () => variable;
   }
 
   async getFromObject(key: string, rawHierarchy: string) {
@@ -320,9 +363,9 @@ export class ArcBasicEngine {
   async runFunctions(input: string) {
     this.Debug(`runFunctions >>${input}<<`);
 
-    if (!input) return input;
+    if (!input || !input.includes("(")) return input;
 
-    if (![...input.matchAll(REGEXES.FUNCTION)].length) return input;
+    if (input.search(REGEXES.FUNCTION) === -1) return input;
     if (input.match(/^"(.+)"$/)) input = input.replace(/^"(.+)"$/, "$1");
 
     input = await this.resolveFunctions(input);
@@ -333,6 +376,8 @@ export class ArcBasicEngine {
   }
 
   private async resolveFunctions(input: string): Promise<string> {
+    if (!input?.includes?.("(")) return input;
+
     const matches = [...input.matchAll(REGEXES.FUNCTION)];
 
     for (const match of matches) {
@@ -348,7 +393,7 @@ export class ArcBasicEngine {
         continue;
       }
 
-      const newVal = await func(await this.replaceVariables(tryJsonParse(resolvedVal)), this);
+      const newVal = await func(await this.replaceVariables(tryJsonParse(resolvedVal), false), this);
       const replacement = typeof newVal !== "string" ? tryJsonStringify(newVal, 0) : newVal;
 
       input = input.replace(`${name}(${val})`, () => replacement);
@@ -405,8 +450,12 @@ export class ArcBasicEngine {
   async findNextEndling(endling: string, startIdx = this.programCounter): Promise<number | undefined> {
     this.Debug(`findNextEndling >>${endling}<< startIdx=${startIdx}`);
 
-    const lookahead = this.source.slice(startIdx, this.source.length);
     const keyword = endling.toLowerCase();
+    const cacheKey = `${keyword}:${startIdx}`;
+    const cached = this.endlingCache.get(cacheKey);
+
+    if (cached !== undefined) return cached;
+
     const endKeyword = `end${keyword}`;
     const opensBlock = (lower: string) => {
       if (!lower.startsWith(`${keyword} `) && lower !== keyword) return false;
@@ -418,8 +467,8 @@ export class ArcBasicEngine {
     let depth = 0;
     let idx = -1;
 
-    for (let i = 0; i < lookahead.length; i++) {
-      const lower = lookahead[i].toLowerCase().trim();
+    for (let i = 0; i < this.lowerSource.length - startIdx; i++) {
+      const lower = this.lowerSource[startIdx + i];
 
       if (!lower || lower.startsWith("#")) continue;
 
@@ -441,6 +490,7 @@ export class ArcBasicEngine {
     }
 
     const endlingIdx = startIdx + idx;
+    this.endlingCache.set(cacheKey, endlingIdx);
 
     this.Debug(`findNextEndling: RESULT ${endlingIdx} >>${this.source[endlingIdx]}<<`);
     return endlingIdx;
