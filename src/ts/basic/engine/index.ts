@@ -6,6 +6,7 @@ import { getJsonHierarchy, setJsonHierarchy } from "$ts/util/hierarchy";
 import { tryJsonParse, tryJsonStringify } from "$ts/util/json";
 import { LogLevel } from "$types/shared/logging";
 import type { BasicLang } from "$types/system/basic";
+import { splitArgsRaw } from "./args";
 import { BasicCommand } from "./command";
 import { REGEXES } from "./regex";
 
@@ -102,9 +103,9 @@ export class ArcBasicEngine {
     this.sendToStderr(`*** DEBUG::${this.programCounter} *** ${message}\n`);
   }
 
-  async getFromStdin(prompt = ""): Promise<string> {
+  async getFromStdin(prompt = "", conceiled = false): Promise<string> {
     this.Debug(`getFromStdin`);
-    return await this.stdin(prompt);
+    return await this.stdin(prompt, conceiled);
   }
 
   async sendToStdout(message: string) {
@@ -218,8 +219,12 @@ export class ArcBasicEngine {
       else if (hierarchy) value = await this.getFromObject(name, hierarchy);
       else value = await this.getVariable(name);
 
-      input = input.replace(original, value);
+      const replacement = typeof value === "object" && value !== null ? tryJsonStringify(value, 0) : `${value}`;
+
+      input = input.replace(original, () => replacement);
     }
+
+    console.log(input);
 
     if (runFunctions) input = await this.runFunctions(input);
 
@@ -386,20 +391,31 @@ export class ArcBasicEngine {
       if (!name) continue;
 
       const func = this.functions[name.toLowerCase()];
-      const resolvedVal = await this.resolveFunctions(val);
+      const segments: string[] = [];
+      for (const segment of splitArgsRaw(val)) segments.push(await this.resolveFunctions(segment));
+
+      const resolvedVal = segments.join(",");
 
       if (!func) {
         if (resolvedVal !== val) input = input.replace(`${name}(${val})`, () => `${name}(${resolvedVal})`);
         continue;
       }
 
-      const newVal = await func(await this.replaceVariables(tryJsonParse(resolvedVal), false), this);
+      const fullVal = await this.replaceVariables(tryJsonParse(resolvedVal), false);
+      const args = resolvedVal.trim()
+        ? await Promise.all(segments.map((s) => this.replaceVariables(tryJsonParse(s.trim()), false)))
+        : [];
+      const newVal = await func(
+        fullVal,
+        this,
+        args.map((arg) => tryJsonParse(arg))
+      );
       const replacement = typeof newVal !== "string" ? tryJsonStringify(newVal, 0) : newVal;
 
       input = input.replace(`${name}(${val})`, () => replacement);
     }
 
-    return input;
+    return tryJsonParse(input);
   }
 
   async getStrings(input: string, replaceVars = false): Promise<string[]> {
@@ -523,7 +539,7 @@ export class ArcBasicEngine {
       this.HALT = true;
       const line = this.source[this.programCounter];
       const lineNumber = `${this.programCounter + 1}`;
-      const columnNumber = Math.max(columnIndexHint ? (line?.indexOf(columnIndexHint) ?? 0) : 0, 0);
+      const columnNumber = Math.max(columnIndexHint ? (line?.toLowerCase().indexOf(columnIndexHint.toLowerCase()) ?? 0) : 0, 0);
       const linePrefix = " ".repeat(lineNumber.length) + "  ║  ";
       const leftOffset = " ".repeat(columnNumber);
 

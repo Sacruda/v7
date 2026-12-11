@@ -11,7 +11,7 @@ import { BasicBuiltinVariables } from "./variables";
 export function ArcTermBasicConfig(term: IArcTerminal): BasicLang.Config {
   return {
     version: SacrudaVersion,
-    stdin: async (prompt) => (await term.rl?.read(unescapeEscapeChars(prompt))) ?? "",
+    stdin: async (prompt, conceiled) => (await term.rl?.read(unescapeEscapeChars(prompt), conceiled)) ?? "",
     stdout: (msg: string) => {
       term.rl?.write(unescapeEscapeChars(msg));
     },
