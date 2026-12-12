@@ -1,8 +1,10 @@
 import type { IArcTerminal } from "$interfaces/IArcTerminal";
 import { EnvFn } from "$ts/basic/functions/env";
 import { FsreadFn } from "$ts/basic/functions/fsread";
+import { GetprocFn } from "$ts/basic/functions/getproc";
 import { HttpFn } from "$ts/basic/functions/http";
 import { InputFn } from "$ts/basic/functions/input";
+import { InvokeFn } from "$ts/basic/functions/invoke";
 import { MathFn } from "$ts/basic/functions/math";
 import { NowFn } from "$ts/basic/functions/now";
 import { PrefFn } from "$ts/basic/functions/pref";
@@ -20,5 +22,7 @@ export function BasicTerminalFunctions(term: IArcTerminal) {
     typeof: TypeofFn(),
     now: NowFn(),
     http: HttpFn(),
+    getproc: GetprocFn(),
+    invoke: InvokeFn(),
   };
 }

@@ -4,5 +4,5 @@ export const InputFn = (() =>
   async (val, interpreter, [prompt, conceil]) => {
     interpreter.sendToStdout("\n");
 
-    return await interpreter.getFromStdin(`${prompt}`, !!conceil);
+    return await interpreter.getFromStdin(interpreter.replaceRefsWithValues(`${prompt}`), !!conceil);
   }) satisfies BasicLang.TerminalBuiltinFn;
