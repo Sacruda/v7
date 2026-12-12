@@ -139,12 +139,7 @@ export class LineBuffer {
 
     const slice = [...this.buf.slice(destStart, destEnd)].slice(0, column);
 
-    let gIdx = off;
-    if (slice.length > 0) {
-      gIdx = slice.map((c) => c.length).reduce((acc, m) => acc + m, 0);
-      gIdx = destStart + gIdx;
-    }
-    this.pos = gIdx;
+    this.pos = destStart + slice.map((c) => c.length).reduce((acc, m) => acc + m, 0);
     return true;
   }
 

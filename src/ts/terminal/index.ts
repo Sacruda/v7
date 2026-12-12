@@ -167,16 +167,22 @@ export class ArcTerminal extends Process implements IArcTerminal {
           } else {
             this.rl?.setCtrlCHandler(async () => {
               this.rl?.println("^C");
-              if (command.allowInterrupt) await proc?.killSelf();
+              if (!command.allowInterrupt) return false;
+
+              await proc?.killSelf();
+              return true;
             });
 
-            const result = (await proc?._main(this, flags, argv)) || 0;
+            let result: number;
+            try {
+              result = (await proc?._main(this, flags, argv)) || 0;
+            } finally {
+              this.rl?.setCtrlCHandler();
+            }
 
             if (result !== 0) this.lastCommandErrored = true;
             else this.lastCommandErrored = false;
             if (result <= -128) return this.rl?.dispose();
-
-            this.rl?.setCtrlCHandler(noop);
           }
         } catch (e) {
           this.lastCommandErrored = true;

@@ -5,31 +5,24 @@ import type { Method, ResponseType } from "axios";
 import axios from "axios";
 
 export const HttpFn = (() => async (val, engine, args) => {
-  const [method, url, body, auth, form, type] = args as [Method, string, Record<string, string>, string, boolean, ResponseType];
+  const [options] = args as [
+    { method: Method; url: string; responseType: ResponseType; auth?: string; body?: any; bodyIsFormData: boolean },
+  ];
 
-  if (!URL.canParse(url)) {
+  if (!URL.canParse(options.url)) {
     engine.error("HTTP: invalid URL", true, "http(");
     return;
   }
 
   try {
-    console.log({
-      data: body ? (form ? toForm(body) : body) : undefined,
-      method,
-      url,
-      headers: {
-        Authorization: auth || "",
-      },
-      responseType: type,
-    });
     const response = await axios.request({
-      data: body ? (form ? toForm(body) : body) : undefined,
-      method,
-      url,
+      data: options.body ? (options.bodyIsFormData ? toForm(options.body) : options.body) : undefined,
+      method: options.method,
+      url: options.url,
       headers: {
-        Authorization: auth || "",
+        Authorization: options.auth || "",
       },
-      responseType: type,
+      responseType: options.responseType,
     });
 
     return tryJsonParse(response.data);

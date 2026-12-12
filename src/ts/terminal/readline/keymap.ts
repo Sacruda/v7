@@ -43,6 +43,25 @@ export interface Input {
   data: string[];
 }
 
+function ssFinal(final: string): InputType {
+  switch (final) {
+    case "A":
+      return InputType.ArrowUp;
+    case "B":
+      return InputType.ArrowDown;
+    case "C":
+      return InputType.ArrowRight;
+    case "D":
+      return InputType.ArrowLeft;
+    case "F":
+      return InputType.End;
+    case "H":
+      return InputType.Home;
+    default:
+      return InputType.UnsupportedEscape;
+  }
+}
+
 export function parseInput(data: string): Input[] {
   return Array.from(splitInput(data));
 }
@@ -71,12 +90,23 @@ function* splitInput(data: string) {
     if (val === 0x1b) {
       const seq2 = it.next();
       if (seq2.done) {
-        text.push("\x1b");
+        // A lone Escape: nothing to insert
+        yield { inputType: InputType.UnsupportedEscape, data: ["\x1b"] };
         continue;
       }
 
       // Console
       let inputType = InputType.UnsupportedEscape;
+      if (seq2.value === "O") {
+        // SS3 (application cursor mode): ESC O <final>
+        const seq3 = it.next();
+        if (seq3.done) {
+          yield { inputType, data: ["\x1b", "O"] };
+          continue;
+        }
+        yield { inputType: ssFinal(seq3.value), data: ["\x1b", "O", seq3.value] };
+        continue;
+      }
       if (seq2.value !== "[") {
         switch (seq2.value) {
           case "\r":
@@ -90,63 +120,50 @@ function* splitInput(data: string) {
         continue;
       }
 
-      // Ansi Escape
-      const seq3 = it.next();
-      if (seq3.done) {
+      // CSI: ESC [ <params 0x30-0x3f>* <intermediates 0x20-0x2f>* <final 0x40-0x7e>
+      // The whole sequence is consumed, so modified keys (e.g. ESC[1;5C for
+      // Ctrl+Right) can't leak their trailing characters into the line.
+      let params = "";
+      let final: string | undefined;
+      let n = it.next();
+      if (!n.done && n.value === "\r") {
+        // ESC [ CR, legacy Alt+Enter
+        yield { inputType: InputType.AltEnter, data: ["\x1b", "[", "\r"] };
         continue;
       }
+      for (; !n.done; n = it.next()) {
+        const code = n.value.charCodeAt(0);
+        if (n.value.length === 1 && code >= 0x40 && code <= 0x7e) {
+          final = n.value;
+          break;
+        }
+        params += n.value;
+      }
+      if (final === undefined) {
+        return;
+      }
 
-      // vt sequence
-      if (seq3.value >= "0" && seq3.value <= "9") {
-        let digit = seq3.value;
-        const nextDigit = it.next();
-        if (nextDigit.done) {
-          return;
-        }
-        if (nextDigit.value >= "0" && nextDigit.value <= "9") {
-          digit += nextDigit.value;
-        } else if (nextDigit.value !== "~") {
-          continue;
-        }
-        switch (digit) {
+      const data = ["\x1b", "[", params, final];
+      const modified = params.includes(";");
+
+      if (final === "~") {
+        switch (params) {
           case "3":
             inputType = InputType.Delete;
             break;
+          case "1":
+          case "7":
+            inputType = InputType.Home;
+            break;
+          case "4":
+          case "8":
+            inputType = InputType.End;
+            break;
         }
-        yield {
-          inputType,
-          data: ["\x1b", "[", digit, "~"],
-        };
-        continue;
+      } else if (!modified) {
+        inputType = ssFinal(final);
       }
-
-      switch (seq3.value) {
-        case "A":
-          inputType = InputType.ArrowUp;
-          break;
-        case "B":
-          inputType = InputType.ArrowDown;
-          break;
-        case "C":
-          inputType = InputType.ArrowRight;
-          break;
-        case "D":
-          inputType = InputType.ArrowLeft;
-          break;
-        case "F":
-          inputType = InputType.End;
-          break;
-        case "H":
-          inputType = InputType.Home;
-          break;
-        case "\r":
-          inputType = InputType.AltEnter;
-          break;
-      }
-      yield {
-        inputType,
-        data: ["\x1b", "[", seq3.value],
-      };
+      yield { inputType, data };
       continue;
     }
 

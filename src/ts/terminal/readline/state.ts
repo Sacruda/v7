@@ -86,13 +86,12 @@ export class State extends Process {
   public editInsert(text: string) {
     const push = this.line.insert(text);
     const multiline = text.includes("\n");
-    if (push && !multiline) {
+    if (push && !multiline && !this.conceiled) {
       const width = stringWidth(text);
       if (width > 0 && this.layout.cursor.col + width < this.tty.col && !this.shouldHighlight()) {
         this.layout.cursor.col += width;
         this.layout.end.col += width;
-        if (!this.conceiled) this.tty.write(text);
-        else this.tty.write("*");
+        this.tty.write(text);
       } else {
         this.refresh();
       }
@@ -179,20 +178,21 @@ export class State extends Process {
   }
 
   public previousHistory() {
-    if (this.history?.cursor === -1 && this.line.length() > 0) {
+    if (!this.history) return;
+    if (this.history.cursor === -1 && this.line.length() > 0) {
       return;
     }
-    const prev = this.history?.prev();
+    const prev = this.history.prev();
     if (prev !== undefined) {
       this.update(prev);
     }
   }
 
   public nextHistory() {
-    if (this.history?.cursor === -1) {
+    if (!this.history || this.history.cursor === -1) {
       return;
     }
-    const next = this.history?.next();
+    const next = this.history.next();
     if (next !== undefined) {
       this.update(next);
     } else {
