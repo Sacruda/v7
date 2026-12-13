@@ -12,7 +12,7 @@ import type {
 import type { BugReport, ReportStatistics } from "$types/server/bughunt";
 import type { SharedDriveType } from "$types/server/shares";
 import type { ReadableStore } from "$types/shared/writable";
-import type { FsAccess } from "$types/system/fs";
+import type { FileAccessor } from "$types/system/fs";
 import type { StoreItem } from "$types/tpa/package";
 import type { ExpandedUserInfo, UserInfo } from "$types/user";
 import type { Component } from "svelte";
@@ -27,6 +27,7 @@ export interface AdminPortalPage {
   // should go in here, rest is handled in the UI.
   scopes?: string[];
   parent?: string;
+  requiresProps?: boolean;
   props?: (process: IAdminPortalRuntime) => Promise<Record<string, any>> | Record<string, any>; // = any data to be gathered before rendering ('Loading <page>...' spinner)
 }
 
@@ -84,7 +85,7 @@ export type SharesData = {
 
 export type ViewShareData = {
   share: SharedDriveType;
-  accessors: FsAccess[];
+  accessors: FileAccessor[];
   users: ExpandedUserInfo[];
 };
 

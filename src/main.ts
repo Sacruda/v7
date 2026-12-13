@@ -1,6 +1,5 @@
 import "dseg/css/dseg.css";
 import "./css/main.css";
-import { HtmlUtil } from "$ts/util/html";
 import { handleElectronInit } from "$ts/electron";
 
 // CODE EXECUTION STARTS HERE
@@ -11,9 +10,11 @@ async function Main() {
   const kernel = new WaveKernel();
 
   window.__DW_STATUS__ = "async Main";
-  HtmlUtil.GetStateLoader().innerText = "..";
+  Dot();
 
   await kernel._init();
 }
 
 Main(); // Let's get started
+
+(window as any).Main = Main;

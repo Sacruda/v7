@@ -13,7 +13,7 @@
 <div class="centered-layout">
   <div class="header">
     <Icon icon="TaskbarIcon" />
-    <h1>The ArcOS Shell</h1>
+    <h1>The Sacruda Shell</h1>
     <p>The taskbar, start menu and action center</p>
   </div>
 
@@ -67,7 +67,10 @@
       </select>
     </Option>
     <Option caption="Weather location">
-      <button onclick={() => process.showSlide("shell_weatherLocation")} disabled={process.safeMode || $userPreferences.weatherSettings.displayMode === "disabled"}>Change...</button>
+      <button
+        onclick={() => process.showSlide("shell_weatherLocation")}
+        disabled={process.safeMode || $userPreferences.weatherSettings.displayMode === "disabled"}>Change...</button
+      >
     </Option>
   </Section>
 

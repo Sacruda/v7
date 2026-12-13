@@ -1,12 +1,12 @@
 #messageBox {
   width: max-content !important;
-  height:fit-content !important;
+  height: fit-content !important;
   display: flex;
   flex-direction: column;
 }
 
 #messageBox.overlay {
-  max-width: 550px !important;
+  max-width: 580px !important;
   width: 90% !important;
 }
 
