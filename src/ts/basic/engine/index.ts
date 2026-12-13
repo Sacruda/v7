@@ -687,17 +687,29 @@ export class ArcBasicEngine {
     const left = tryJsonParse(await this.replaceVariables(rawLeft));
     const right = tryJsonParse(await this.replaceVariables(rawRight));
 
+    const toNumber = (v: any): number | undefined => {
+      if (typeof v === "number") return v;
+      if (typeof v !== "string" || !v.trim()) return undefined;
+
+      const n = Number(v);
+      return Number.isFinite(n) ? n : undefined;
+    };
+    const leftNum = toNumber(left);
+    const rightNum = toNumber(right);
+    const numeric = leftNum !== undefined && rightNum !== undefined;
+    const [l, r] = numeric ? [leftNum, rightNum] : [left, right];
+
     switch (mode.toUpperCase()) {
       case "EQ":
         return left == right;
       case "GT":
-        return left > right;
+        return l > r;
       case "LT":
-        return left < right;
+        return l < r;
       case "GTE":
-        return left >= right;
+        return l >= r;
       case "LTE":
-        return left <= right;
+        return l <= r;
       case "NEQ":
         return left != right;
     }

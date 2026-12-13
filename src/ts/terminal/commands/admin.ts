@@ -66,7 +66,7 @@ export class AdminCommand extends TerminalProcess {
         if (this._disposed) return r(255);
         if (!admin) return r(1);
 
-        const response = await term.rl?.read(`${BRYELLOW}ADMIN${BRBLACK}>${RESET} `);
+        const response = await term.rl?.read(`${BRYELLOW}ADMIN${BRBLACK}>${RESET} `, false, false);
 
         if (response === "q") return r(0);
         if (response === ".clear") {
