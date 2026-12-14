@@ -36,16 +36,12 @@ body.electron-app.rounded {
   border-radius: var(--win-border-rad);
 }
 
+main#main:has(~ #electron-titlebar),
+#kernelLog:has(~ #electron-titlebar),
 #appRenderer.electron-app {
   top: unset;
   bottom: 0;
   height: calc(100% - var(--electron-titlebar-height));
-
-  .login-screen {
-    top: unset !important;
-    bottom: 0;
-    height: calc(100% - var(--electron-titlebar-height)) !important;
-  }
 }
 
 #electron-titlebar {
