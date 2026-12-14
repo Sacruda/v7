@@ -17,7 +17,7 @@
 
 <div id="electron-titlebar">
   <div class="window-title">
-    <img src={ReleaseLogo} alt="ArcOS logo" />
+    <img src={ReleaseLogo} alt="Sacruda logo" />
     <span>{document.title}</span>
   </div>
   <div class="controls">
