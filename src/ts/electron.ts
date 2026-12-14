@@ -1,4 +1,6 @@
 import type { LoginAppRuntime } from "$apps/core/loginapp/runtime";
+import type { NewLoginAppRuntime } from "$apps/core/newloginapp/runtime";
+import { LoginStatusVariant } from "$apps/core/newloginapp/types";
 import ElectronTitleBar from "$lib/ElectronTitleBar.svelte";
 import { Daemon, Kernel, Stack } from "$ts/env";
 import type { ArcTerminal } from "$ts/terminal";
@@ -51,6 +53,14 @@ export async function handleElectronInit() {
     });
 
     electron!.onPowerOff(async () => {
+      const closeButtonQuery = "div.controls button.close";
+      const closeButton = titleBar.querySelector(closeButtonQuery) as HTMLButtonElement;
+      if (closeButton) {
+        closeButton.disabled = true;
+      } else {
+        console.log(`couldn't find close button with query "${closeButtonQuery}"`);
+      }
+
       if (!Kernel || !Kernel.state) {
         electron!.setCanClose(true);
         electron!.closeWindow();
@@ -59,7 +69,7 @@ export async function handleElectronInit() {
 
       switch (Kernel.state?.currentState) {
         case "desktop":
-          await Daemon.power?.shutdown();
+          await Daemon.power?.shutdown(true);
           break;
 
         case "boot":
@@ -85,17 +95,32 @@ export async function handleElectronInit() {
           break;
 
         case "login":
-          function getSubProcessess(parentPid: number) {
+          async function getSubProcessess(parentPid: number) {
             const subProcesses = Stack.getSubProcesses(parentPid);
             for (const [key, val] of subProcesses) {
               if (val.name === "loginApp") {
-                if ((val as LoginAppRuntime).loadingStatus().length === 0) {
-                  (val as LoginAppRuntime).shutdown();
+                const runtime = val as LoginAppRuntime;
+                if (runtime.loadingStatus().length === 0) {
+                  await runtime.shutdown();
+                } else {
+                  if (closeButton) {
+                    closeButton.disabled = false;
+                  }
+                }
+                break;
+              } else if (val.name === "NewLoginApp") {
+                const runtime = val as NewLoginAppRuntime;
+                if (runtime.Status().variant === LoginStatusVariant.None || !runtime.Status().content) {
+                  await runtime.PerformShutdown();
+                } else {
+                  if (closeButton) {
+                    closeButton.disabled = false;
+                  }
                 }
                 break;
               }
 
-              getSubProcessess(key);
+              await getSubProcessess(key);
             }
           }
 
@@ -103,6 +128,9 @@ export async function handleElectronInit() {
           break;
         default:
           Kernel.Log("v7-electron", `Couldn't handle state "${Kernel.state?.currentState}"`);
+          if (closeButton) {
+            closeButton.disabled = false;
+          }
           break;
       }
     });

@@ -3,15 +3,15 @@
   import { ReleaseLogo } from "$ts/images/branding";
 
   function maximize() {
-    if (IsElectron()) electron?.maximizeWindow();
+    if (IsElectron()) electron!.maximizeWindow();
   }
 
   function minimize() {
-    if (IsElectron()) electron?.minimizeWindow();
+    if (IsElectron()) electron!.minimizeWindow();
   }
 
   function close() {
-    if (IsElectron()) electron?.closeWindow();
+    if (IsElectron()) electron!.closeWindow();
   }
 </script>
 

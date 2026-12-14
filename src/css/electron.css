@@ -105,7 +105,11 @@ body.electron-app.rounded {
 
     app-region: no-drag;
 
-    &:hover {
+    &:disabled {
+      opacity: 0.3;
+    }
+
+    &:hover:not(:disabled) {
       color: var(--accent-light);
     }
   }
