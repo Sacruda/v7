@@ -1,3 +1,4 @@
+import type { IArcBasicEngine } from "$interfaces/IArcBasicEngine";
 import { Log } from "$ts/logging";
 import { Sleep } from "$ts/sleep";
 import { getItemNameFromPath } from "$ts/util/fs";
@@ -21,7 +22,7 @@ function isInsideJsonString(source: string, index: number): boolean {
   return inside;
 }
 
-export class ArcBasicEngine {
+export class ArcBasicEngine implements IArcBasicEngine {
   private readonly YIELD_BUDGET_MS = 12;
   public source: string[];
   private lowerSource: string[];
@@ -146,7 +147,7 @@ export class ArcBasicEngine {
     }
   }
 
-  async parseLine(line: string) {
+  async parseLine(line: string): Promise<void> {
     this.Debug(`parseLine: >>${line}<<`);
 
     await this.throttle();
@@ -162,6 +163,12 @@ export class ArcBasicEngine {
 
     if (!command) {
       if (firstWord.startsWith("end")) return;
+
+      if (line.match(REGEXES.FUNCTION)) {
+        await this.replaceVariables(line, true, false);
+        return;
+      }
+
       return this.error(`unknown command ${line.split(" ")[0].toUpperCase()}`, true);
     }
 
@@ -801,12 +808,19 @@ export class ArcBasicEngine {
       const linePrefix = " ".repeat(lineNumber.length) + "  ║  ";
       const leftOffset = " ".repeat(columnNumber);
 
-      this.sendToStderr(`\nError in ${this.filename}:${lineNumber}:${columnNumber} - ${message}\n`);
-      this.sendToStderr(`\n${linePrefix}`);
-      this.sendToStderr(`\n ${lineNumber} ║  ${line}`);
-      this.sendToStderr(`\n${linePrefix}${leftOffset}│`);
-      this.sendToStderr(`\n${linePrefix}${leftOffset}└─ ${message} (${lineNumber}:${columnNumber})`);
-      this.sendToStderr(`\n`);
+      if (line) {
+        this.sendToStderr(`\n`);
+      }
+
+      this.sendToStderr(`Error in ${this.filename}:${lineNumber}:${columnNumber} - ${message}\n`);
+
+      if (line) {
+        this.sendToStderr(`\n${linePrefix}`);
+        this.sendToStderr(`\n ${lineNumber} ║  ${line}`);
+        this.sendToStderr(`\n${linePrefix}${leftOffset}│`);
+        this.sendToStderr(`\n${linePrefix}${leftOffset}└─ ${message} (${lineNumber}:${columnNumber})`);
+        this.sendToStderr(`\n`);
+      }
 
       for (const { name, line, type } of this.stackFrames.reverse()) {
         this.sendToStderr(`\n  at ${type} ${name} (line ${line + 1})`);

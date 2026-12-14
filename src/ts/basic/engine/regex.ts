@@ -21,6 +21,7 @@ export const REGEXES = {
     /^(?<key>[A-Za-z]{1,6})(?:\[(?<idx>[0-9\-]+|\+|\$[A-Za-z]{1,6}|len)\]|\{(?<hierarchy>[a-zA-Z\_\.0-9\$]+)\}|) = (?<value>.+|)/i,
   REFFULL: /^\<\&(?<id>[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})\>$/,
   REF: /\<\&(?<id>[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})\>/g,
+  INTERACTIVE_LINE: /^(?<ln>\d+)(?<code>.+)$/g,
 };
 
 export const VARGET_FULL = new RegExp(`^(?:${REGEXES.VARGET.source})$`, "i");
