@@ -30,13 +30,9 @@ export async function handleElectronInit() {
     electron!.supportIntegration();
 
     const platform = await electron!.getSystem();
-    const isNative = await electron!.isNative();
 
     mount(ElectronTitleBar, { target: document.body });
     const titleBar = document.getElementById("electron-titlebar")! as HTMLDivElement;
-    if (isNative) {
-      hideTitleBar(titleBar, true);
-    }
 
     document.body.classList.add("electron-app");
     if (platform === "win32") {
@@ -51,9 +47,6 @@ export async function handleElectronInit() {
 
     electron!.handleFullscreen((isFullscreen) => {
       disableRoundedWindow(platform, isFullscreen);
-      if (!isNative) {
-        hideTitleBar(titleBar, isFullscreen);
-      }
     });
 
     electron!.onPowerOff(async () => {
