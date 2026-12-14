@@ -1,5 +1,6 @@
 import type { IAppProcess, IAppProcessConstructor } from "$interfaces/IAppProcess";
 import type { IStateHandler } from "$interfaces/IStateHandler";
+import { IsElectron } from "$ts/electron";
 import { Kernel, Stack } from "$ts/env";
 import { HtmlUtil } from "$ts/util/html";
 import { LogLevel } from "$types/shared/logging";
@@ -95,6 +96,11 @@ export class StateHandler extends Process implements IStateHandler {
     }
 
     this.currentState = id;
+
+    if (id == "turnedOff" && IsElectron()) {
+      electron!.setCanClose(true);
+      electron!.closeWindow();
+    }
 
     if (!data.appModule) {
       try {

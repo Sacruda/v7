@@ -18,6 +18,7 @@ import { Process } from "../kernel/mods/stack/process/instance";
 import { Store } from "../writable";
 import { AppRendererError } from "./error";
 import { BuiltinAppImportPathAbsolutes } from "./store";
+import { IsElectron } from "$ts/electron";
 
 export class AppRenderer extends Process implements IAppRenderer {
   currentState: number[] = [];
@@ -73,6 +74,10 @@ export class AppRenderer extends Process implements IAppRenderer {
     Kernel.LogOperation("kproc", "renderer", "render");
 
     if (process._disposed) return;
+
+    if (IsElectron()) {
+      this.target.classList.add("electron-app");
+    }
 
     this.Log(`Rendering PID ${process.pid}`);
 

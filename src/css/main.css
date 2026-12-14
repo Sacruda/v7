@@ -24,7 +24,7 @@
 @import url("./state/serverdown.css");
 @import url("./state/turnedoff.css");
 @import url("./state/arcterm.css");
-
+@import url("./electron.css");
 html,
 body {
   width: 100%;

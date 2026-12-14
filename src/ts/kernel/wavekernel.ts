@@ -1,7 +1,9 @@
+import type { LoginAppRuntime } from "$apps/core/loginapp/runtime";
 import type { IStateHandler } from "$interfaces/IStateHandler";
 import type { IWaveKernel, KernelOperationLogItem, KernelOpModuleName, KernelOpModuleType } from "$interfaces/IWaveKernel";
 import type { IStackKernelModule } from "$interfaces/modules/IStackKernelModule";
 import { __Console__ } from "$ts/console";
+import { IsElectron } from "$ts/electron";
 import { SacrudaVersion, SetCurrentKernel, SysDispatch, UpdateKernelExports } from "$ts/env";
 import { JsExec } from "$ts/jsexec";
 import { getBuild } from "$ts/metadata/build";
