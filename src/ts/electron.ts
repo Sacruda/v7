@@ -47,6 +47,7 @@ export async function handleElectronInit() {
 
     electron!.handleFullscreen((isFullscreen) => {
       disableRoundedWindow(platform, isFullscreen);
+      hideTitleBar(titleBar, isFullscreen);
     });
 
     electron!.onPowerOff(async () => {
