@@ -41,12 +41,10 @@ body.electron-app.rounded {
   bottom: 0;
   height: calc(100% - var(--electron-titlebar-height));
 
-  div.login-screen {
-    .login-screen {
-      top: unset !important;
-      bottom: 0;
-      height: calc(100% - var(--electron-titlebar-height)) !important;
-    }
+  .login-screen {
+    top: unset !important;
+    bottom: 0;
+    height: calc(100% - var(--electron-titlebar-height)) !important;
   }
 }
 
