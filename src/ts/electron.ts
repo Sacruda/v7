@@ -57,8 +57,6 @@ export async function handleElectronInit() {
       const closeButton = titleBar.querySelector(closeButtonQuery) as HTMLButtonElement;
       if (closeButton) {
         closeButton.disabled = true;
-      } else {
-        console.log(`couldn't find close button with query "${closeButtonQuery}"`);
       }
 
       if (!Kernel || !Kernel.state) {
