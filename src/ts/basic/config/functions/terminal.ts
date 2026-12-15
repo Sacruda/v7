@@ -7,7 +7,6 @@ import { HttprequestFn } from "$ts/basic/functions/httprequest";
 import { InputFn } from "$ts/basic/functions/input";
 import { InvokeFn } from "$ts/basic/functions/invoke";
 import { KeysFn } from "$ts/basic/functions/keys";
-import { KmodFn } from "$ts/basic/functions/kmod";
 import { MathFn } from "$ts/basic/functions/math";
 import { NowFn } from "$ts/basic/functions/now";
 import { PrefFn } from "$ts/basic/functions/pref";
@@ -28,7 +27,6 @@ export function BasicTerminalFunctions(term: IArcTerminal) {
     httprequest: HttprequestFn(),
     getproc: GetprocFn(),
     invoke: InvokeFn(),
-    kmod: KmodFn(),
     keys: KeysFn(),
   };
 }

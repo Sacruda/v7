@@ -61,3 +61,14 @@ export function validateObject(target: ValidationObject, validation: ValidationO
 
   return true;
 }
+
+export function isInsideJsonString(source: string, index: number): boolean {
+  let inside = false;
+
+  for (let i = 0; i < index; i++) {
+    if (source[i] === "\\" && inside) i++;
+    else if (source[i] === '"') inside = !inside;
+  }
+
+  return inside;
+}

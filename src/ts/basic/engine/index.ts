@@ -1,34 +1,23 @@
+import type { IBasicCommandConstructor } from "$interfaces/basic/IBasicCommand";
 import type { IArcBasicEngine } from "$interfaces/IArcBasicEngine";
 import { Log } from "$ts/logging";
 import { Sleep } from "$ts/sleep";
 import { getItemNameFromPath } from "$ts/util/fs";
 import { getJsonHierarchy, setJsonHierarchy } from "$ts/util/hierarchy";
-import { tryJsonParse, tryJsonStringify } from "$ts/util/json";
+import { isInsideJsonString, tryJsonParse, tryJsonStringify } from "$ts/util/json";
 import { UUID } from "$ts/util/uuid";
 import { LogLevel } from "$types/shared/logging";
 import type { BasicLang } from "$types/system/basic";
 import { splitArgsRaw } from "./args";
-import { BasicCommand } from "./command";
 import { REGEXES, VARGET_FULL, VARGET_STICKY } from "./regex";
-
-function isInsideJsonString(source: string, index: number): boolean {
-  let inside = false;
-
-  for (let i = 0; i < index; i++) {
-    if (source[i] === "\\" && inside) i++;
-    else if (source[i] === '"') inside = !inside;
-  }
-
-  return inside;
-}
 
 export class ArcBasicEngine implements IArcBasicEngine {
   private readonly YIELD_BUDGET_MS = 12;
   public source: string[];
   private lowerSource: string[];
   private endlingCache = new Map<string, number>();
-  private commandIndex = new Map<string, typeof BasicCommand>();
-  private spacedCommands: (typeof BasicCommand)[] = [];
+  private commandIndex = new Map<string, IBasicCommandConstructor>();
+  private spacedCommands: IBasicCommandConstructor[] = [];
   private lastYield = 0;
   public programCounter = 0;
   public jumped = false;
@@ -41,7 +30,7 @@ export class ArcBasicEngine implements IArcBasicEngine {
   private stderr: BasicLang.StdoutCallback = () => {};
   private subroutines: Record<string, BasicLang.SubRoutine> = {};
   private functions: Record<string, BasicLang.Fn> = {};
-  private commands: (typeof BasicCommand)[] = [];
+  private commands: IBasicCommandConstructor[] = [];
   private DEBUG = false;
   private filename: string = "<anonymous>";
   private stackFrames: BasicLang.BasicStackFrame[] = [];
@@ -84,7 +73,7 @@ export class ArcBasicEngine implements IArcBasicEngine {
     }
   }
 
-  private findCommand(line: string, firstWord: string): typeof BasicCommand | undefined {
+  private findCommand(line: string, firstWord: string): IBasicCommandConstructor | undefined {
     const indexed = this.commandIndex.get(firstWord);
     if (indexed || !this.spacedCommands.length) return indexed;
 
