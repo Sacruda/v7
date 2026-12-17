@@ -1,45 +1,45 @@
 # Programmer guide
 
-The Sacruda flavour of BASIC is a love letter to the simple yet powerful programming language from the 80s, used by millions. It takes the concept of BASIC and applies a spin of its own to it: it's different and new, while still keeping the low barrier to entry that made all of those BASIC flavours from back in the day so intuitive and enjoyable to use.
+The Sacruda flavour of BASIC is a love letter to the simple yet powerful programming language from the 80s, used by millions. It takes the concept of BASIC and applies a spin of its own to it. It's different and new, while still keeping the low barrier to entry that made all of those BASIC flavours from back in the day so intuitive and enjoyable to use.
 
-This guide walks you through the language from your first `print` to subroutines, HTTP requests and kernel modules. Every keyword and function is covered, and the [reference](#4-reference) at the end lists everything in one place. For a function-by-function overview, see the [Functions glossary](./functions-glossary.md).
+I'll walk you through the language, starting at your very first `print` and ending at subroutines and HTTP requests. Every keyword and function is covered, and the [reference](#4-reference) at the end puts everything in one place for when you just need a reminder. If you'd rather look up a single function, the [Functions glossary](./functions-glossary.md) is the place to be.
 
 > [!NOTE]
-> The language is growing; every new version of Sacruda adds new functionality, so these sections may change when a new version releases.
+> The language is growing. Every new version of Sacruda adds new functionality, so these sections may change when a new version releases.
 
 ## Table of contents
 
 1. [Getting started](#1-getting-started)
-   - 1.1. [Running BASIC code](#11-running-basic-code)
-   - 1.2. [Writing your first BASIC program](#12-writing-your-first-basic-program)
-   - 1.3. [Interactive mode](#13-interactive-mode)
+   * 1.1. [Running BASIC code](#11-running-basic-code)
+   * 1.2. [Writing your first BASIC program](#12-writing-your-first-basic-program)
+   * 1.3. [Interactive mode](#13-interactive-mode)
 2. [The basics of BASIC](#2-the-basics-of-basic)
-   - 2.1. [Talking and listening](#21-talking-and-listening)
-   - 2.2. [If this, then that](#22-if-this-then-that)
-     - 2.2.1. [The kinds of conditions](#221-the-kinds-of-conditions)
-   - 2.3. [While this, do that](#23-while-this-do-that)
-   - 2.4. [Variables](#24-variables)
-   - 2.5. [Playing a Sacruda sound](#25-playing-a-sacruda-sound)
-   - 2.6. [Errors](#26-errors)
-   - 2.7. [STOP!](#27-stop)
-   - 2.8. [Comments, case and layout](#28-comments-case-and-layout)
-   - 2.9. [Strings and escape sequences](#29-strings-and-escape-sequences)
+   * 2.1. [Talking and listening](#21-talking-and-listening)
+   * 2.2. [If this, then that](#22-if-this-then-that)
+     * 2.2.1. [The kinds of conditions](#221-the-kinds-of-conditions)
+   * 2.3. [While this, do that](#23-while-this-do-that)
+   * 2.4. [Variables](#24-variables)
+   * 2.5. [Playing a Sacruda sound](#25-playing-a-sacruda-sound)
+   * 2.6. [Errors](#26-errors)
+   * 2.7. [STOP!](#27-stop)
+   * 2.8. [Comments, case and layout](#28-comments-case-and-layout)
+   * 2.9. [Strings and escape sequences](#29-strings-and-escape-sequences)
 3. [Advanced BASIC](#3-advanced-basic)
-   - 3.1. [Environment variables](#31-environment-variables)
-   - 3.2. [Mathematics](#32-mathematics)
-   - 3.3. [Arrays](#33-arrays)
-   - 3.4. [Objects](#34-objects)
-   - 3.5. [Subroutines](#35-subroutines)
-   - 3.6. [Reading files](#36-reading-files)
-   - 3.7. [Talking to the internet](#37-talking-to-the-internet)
-   - 3.8. [Processes](#38-processes)
-   - 3.9. [Preferences](#39-preferences)
-   - 3.10. [How functions work](#311-how-functions-work)
+   * 3.1. [Environment variables](#31-environment-variables)
+   * 3.2. [Mathematics](#32-mathematics)
+   * 3.3. [Arrays](#33-arrays)
+   * 3.4. [Objects](#34-objects)
+   * 3.5. [Subroutines](#35-subroutines)
+   * 3.6. [Reading files](#36-reading-files)
+   * 3.7. [Talking to the internet](#37-talking-to-the-internet)
+   * 3.8. [Processes](#38-processes)
+   * 3.9. [Preferences](#39-preferences)
+   * 3.10. [How functions work](#310-how-functions-work)
 4. [Reference](#4-reference)
-   - 4.1. [Keywords](#41-keywords)
-   - 4.2. [Built-in variables](#42-built-in-variables)
-   - 4.3. [Error messages](#43-error-messages)
-   - 4.4. [Things to look out for](#44-things-to-look-out-for)
+   * 4.1. [Keywords](#41-keywords)
+   * 4.2. [Built-in variables](#42-built-in-variables)
+   * 4.3. [Error messages](#43-error-messages)
+   * 4.4. [Things to look out for](#44-things-to-look-out-for)
 
 ## 1. Getting started
 
@@ -49,7 +49,7 @@ To write code for Sacruda BASIC, you really only need a `.bas` file and one of o
 
 To run a BASIC file, you'll want to use the Sacruda Terminal. Open a new Terminal instance, navigate to the folder in which your BASIC file is located, then type `basic <filename>` to run it. Press `Ctrl+C` at any time to stop a running program.
 
-There are also a few flags you can give the `basic` command to change how it behaves:
+There are also a few flags you can give the `basic` command to change how it behaves. Here they are:
 
 | Flag              | Default | Description                                                                                                                                                                      |
 | ----------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,7 +68,7 @@ $ basic hello.bas --slowdown=200 --debug
 
 ### 1.2. Writing your first BASIC program
 
-Let's start with the de facto standard for learning a new programming language; hello world. In your BASIC file, enter the following code:
+Let's start with hello world, the de facto standard for learning a new programming language. In your BASIC file, enter the following code:
 
 ```basic
 print "hello, world!"
@@ -91,7 +91,7 @@ And just like that, you've written your very first lines of BASIC code. Congratu
 
 ### 1.3. Interactive mode
 
-Run `basic` without a file name and you get a classic BASIC prompt instead:
+If you're feeling nostalgic, there's another way to write BASIC. Run `basic` without a file name and you'll get a classic BASIC prompt instead:
 
 ```text
 user: U:/Home/Desktop $ basic
@@ -100,8 +100,8 @@ READY.
 
 In interactive mode you can do two things:
 
-- **Type a statement**, and it is executed right away. Variables you create stay around until you leave.
-- **Type a numbered line** (`10 print "hi\n"`) to store it in the program. Lines are ordered by their number, so leave gaps (10, 20, 30...) to make room for lines you want to add later. Typing a number that's already in use replaces that line.
+* **Type a statement**, and it is executed right away. Variables you create stay around until you leave.
+* **Type a numbered line** (`10 print "hi\n"`) to store it in the program. Lines are ordered by their number, so leave gaps (10, 20, 30...) to make room for lines you want to add later. Typing a number that's already in use replaces that line.
 
 A handful of builtin commands manage the stored program. Type them in lowercase, on their own:
 
@@ -161,12 +161,12 @@ With this code, we've created a variable called "name" and put what the user ent
 
 A few important things apply with `PRINT`:
 
-- It prints the strings you put in quotes, separated by a space, which means that if the line contains any quotes, everything outside of them is ignored. `print "Hello " $name` prints `Hello ` instead of e.g. `Hello John`.
-- If the line has no quotes at all, the whole line is printed: `print 42`, `print math($a * $b)` and `print $name` all work.
-- Variables (`$name`) and function calls (`math(1+1)`) inside the text are replaced by their value. Arrays and objects are printed as JSON.
-- A `print` on its own prints nothing. For an empty line, use `print "\n"`.
+* It prints the strings you put in quotes, separated by a space, which means that if the line contains any quotes, everything outside of them is ignored. `print "Hello " $name` prints `Hello ` instead of e.g. `Hello John`.
+* If the line has no quotes at all, the whole line is printed. That means `print 42`, `print math($a * $b)` and `print $name` all work.
+* Variables (`$name`) and function calls (`math(1+1)`) inside the text are replaced by their value. Arrays and objects are printed as JSON.
+* A `print` on its own prints nothing. For an empty line, use `print "\n"`.
 
-`INPUT()` prints a new line, shows your prompt, and waits for the user to press Enter. A second argument that is `true` hides what the user types, which is meant for passwords: `input("Password: ", true)`. Always give a prompt; use `""` for none. A call without any arguments shows the prompt `undefined`.
+`INPUT()` prints a new line, shows your prompt, and waits for the user to press Enter. A second argument that is `true` hides what the user types, which is meant for passwords, like `input("Password: ", true)`. Always give a prompt, and use `""` for none. A call without any arguments shows the prompt `undefined`.
 
 ### 2.2. If this, then that
 
@@ -213,7 +213,7 @@ if $name eq "" then print "No name given\n"
 if not $name eq "" then print "Hi $name\n"
 ```
 
-There is no `ELSE`. Instead, you'll have to use a second `IF NOT`. Blocks can be nested, and every block `IF` (a line that ends in `THEN`) needs its own `ENDIF`. Forget one, and the program stops with `Expected ENDIF`.
+There is no `ELSE`, I'm afraid. Instead, you'll have to use a second `IF NOT`. Blocks can be nested, and every block `IF` (a line that ends in `THEN`) needs its own `ENDIF`. Forget one, and the program stops with `Expected ENDIF`.
 
 If you leave the comparison out, the value itself is checked. These are **false**: `false`, `0`, `null` and an empty string. Everything else is true.
 
@@ -239,12 +239,12 @@ If you use a condition type that BASIC doesn't recognize, the program will stop 
 
 Some details:
 
-- The condition word needs a space on both sides, and isn't case sensitive.
-- Both sides are filled in (variables and functions) and converted to their real type first. `"5" eq 5` and `5.0 eq 5` are both true.
-- `GT`, `GTE`, `LT` and `LTE` compare as numbers when both sides are numbers (or text that looks like one), and alphabetically otherwise.
-- `EQ` and `NEQ` use loose equality, like JavaScript's `==`.
-- `NOT` only works at the very start of a condition.
-- There is no `AND` or `OR`. Nest your `IF` statements instead.
+* The condition word needs a space on both sides, and isn't case sensitive.
+* Both sides are filled in (variables and functions) and converted to their real type first. `"5" eq 5` and `5.0 eq 5` are both true.
+* `GT`, `GTE`, `LT` and `LTE` compare as numbers when both sides are numbers (or text that looks like one), and alphabetically otherwise.
+* `EQ` and `NEQ` use loose equality, like JavaScript's `==`.
+* `NOT` only works at the very start of a condition.
+* There is no `AND` or `OR`. Nest your `IF` statements instead.
 
 > [!WARNING]
 > Symbols like `==`, `!=`, `>` and `<` are **not** conditions. However, `if $a > 5 then` doesn't cause an error. BASIC just sees the text `5 > 5` and decides it's true.
@@ -312,7 +312,7 @@ var a = 25
 print "You have $a apples."
 ```
 
-In the above example we're putting the value 25 into the variable `a`. We can then read back the contents of that variable by putting a dollar sign (`$`) in front of it. If you're trying to read a variable that doesn't exist, the program will exit with an error; `No such variable <name>`. Once again, if you try to set a variable that already exists, the old value will be replaced with the new value:
+In the above example we're putting the value 25 into the variable `a`. We can then read back the contents of that variable by putting a dollar sign (`$`) in front of it. If you're trying to read a variable that doesn't exist, the program will exit with the error `No such variable <name>`. Once again, if you try to set a variable that already exists, the old value will be replaced with the new value:
 
 ```basic
 var a = 25
@@ -325,16 +325,16 @@ In this example, the output will be `You have 200 apples.` because we're setting
 
 The rules for variable names:
 
-- A name is 1 to 6 letters (`A-Z`). No digits, underscores or dashes.
-- Names aren't case sensitive: `$Name` and `$name` are the same variable.
-- Because a name stops after six letters, `$username` is invalid, use something like `$user` instead.
-- All variables are global. Subroutines (see §3.5) see and change the same variables as the main program.
+* A name is 1 to 6 letters (`A-Z`). No digits, underscores or dashes.
+* Names aren't case sensitive, so `$Name` and `$name` are the same variable.
+* Because a name stops after six letters, `$username` is invalid, use something like `$user` instead.
+* All variables are global. Subroutines (see §3.5) see and change the same variables as the main program.
 
 The `VAR` keyword does its best to parse whatever you put into it into a native type. For example, the string `false` will become a boolean, the string `[1,2,3]` will become an array, `{}` will become a JSON object, etcetera. If the value can't be parsed to its native variant, it's kept as a string. `asdf` can't be turned into a number, so its type will stay string. These are the types:
 
 | Type    | Written as                | Notes                                                                             |
 | ------- | ------------------------- | --------------------------------------------------------------------------------- |
-| string  | `"hello"` or just `hello` | Use quotes to force a string: `"5"` is the text 5, while `5` is a number.         |
+| string  | `"hello"` or just `hello` | Use quotes to force a string. `"5"` is the text 5, while `5` is a number.         |
 | number  | `42`, `-3`, `3.14`, `1e3` | Same format as JSON. `.5`, `+5` and `007` are **not** numbers, they stay strings. |
 | boolean | `true`, `false`           | Must be lowercase. `TRUE` is just a string, and a truthy one at that.             |
 | null    | `null`                    | Must be lowercase.                                                                |
@@ -343,11 +343,11 @@ The `VAR` keyword does its best to parse whatever you put into it into a native 
 
 A few more things to know about `VAR`:
 
-- An empty string has to be written as `var empty = ""`. You have to provide a value.
-- There are no arithmetic operators, `var c = $a + $b` stores the text `5 + 3`. Use `MATH()` (see §3.2) for calculations.
-- There's no concatenation operator either. Put the variables inside a string: `var full = "$first $last"`.
-- Nothing after the value is a comment: `var x = 5 # five` stores the string `5 # five`.
-- `var b = $a` keeps the type of `$a`. Copying an array makes an independent copy, but copying an object makes a second name for the **same** object (see §3.4).
+* An empty string has to be written as `var empty = ""`. You have to provide a value.
+* There are no arithmetic operators. `var c = $a + $b` stores the text `5 + 3`, so use `MATH()` (see §3.2) for calculations.
+* There's no concatenation operator either. Instead, put the variables inside a string, like `var full = "$first $last"`.
+* Nothing after the value is treated as a comment. `var x = 5 # five` stores the string `5 # five`.
+* `var b = $a` keeps the type of `$a`. Copying an array makes an independent copy, but copying an object makes a second name for the **same** object (see §3.4).
 
 There are also a few variables that Sacruda sets for you, such as `$mode` and `$build`. They are listed in §4.2.
 
@@ -374,7 +374,7 @@ The sounds that come with Sacruda are:
 | `arcos.system.logoff`  | Logoff         |
 | `arcos.mwomp`          | Mwomp          |
 
-A sound that doesn't exist is ignored without an error, and nothing plays while Sacruda is in safe mode. As of right now, the `SOUNDBUS` keyword can only play sounds: you can't use it to load sounds into the kernel module or modify existing sounds. That may come in the future.
+A sound that doesn't exist is ignored without an error, and nothing plays while Sacruda is in safe mode. As of right now, the `SOUNDBUS` keyword can only play sounds. You can't use it to load sounds into the kernel module or modify existing sounds. That may come in the future.
 
 ### 2.6. Errors
 
@@ -408,7 +408,7 @@ var double = math($num * 2)
 print "$num x 2 = $double"
 ```
 
-This code works because the `VAR` keyword does its best to parse whatever you put into it into a native type (see §2.4): a number the user types becomes a real number, anything else stays a string. In this program, entering an invalid number will cause the program to error:
+This code works because the `VAR` keyword does its best to parse whatever you put into it into a native type (see §2.4). A number the user types becomes a real number, and anything else stays a string. In this program, entering an invalid number will cause the program to error:
 
 ```text
 Enter a number: asda
@@ -469,12 +469,12 @@ gostart
 
 ### 2.8. Comments, case and layout
 
-- A line that starts with `#` is a comment. Comments can't be placed _after_ a line of code, they always take up an entire line.
-- One statement per line. There's no way to continue a statement on the next line, or to fit two on one line.
-- Indentation and blank lines are ignored, so indent your blocks. All tab and carriage return characters are stripped from the source, **including those inside strings**. Use `\t` to get a tab in your output.
-- Keywords, variable names, function names, subroutine names and condition words aren't case sensitive: `print`, `Print` and `PRINT` are the same thing. Text inside strings and the keys of objects are case sensitive.
-- A line that isn't a keyword but contains a function call is run as that function call (see §3.11).
-- A line whose first word starts with `end` and isn't a keyword (`ENDIF`, `ENDWHILE`, and also `ENDLESS`) is ignored. That's how block endings work.
+* A line that starts with `#` is a comment. Comments can't be placed _after_ a line of code, they always take up an entire line.
+* One statement per line. There's no way to continue a statement on the next line, or to fit two on one line.
+* Indentation and blank lines are ignored, so indent your blocks. All tab and carriage return characters are stripped from the source, **including those inside strings**. Use `\t` to get a tab in your output.
+* Keywords, variable names, function names, subroutine names and condition words aren't case sensitive, so `print`, `Print` and `PRINT` are the same thing. Text inside strings and the keys of objects are case sensitive.
+* A line that isn't a keyword but contains a function call is run as that function call (see §3.10).
+* A line whose first word starts with `end` and isn't a keyword (`ENDIF`, `ENDWHILE`, and also `ENDLESS`) is ignored. That's how block endings work.
 
 ```basic
 # Everything below is the same
@@ -485,9 +485,9 @@ PRINT "hi\n"
 
 ### 2.9. Strings and escape sequences
 
-Strings are written between double quotes. To put a double quote inside a string, escape it with a backslash: `"She said \"hi\""`.
+Strings are written between double quotes. To put a double quote inside a string, escape it with a backslash, like `"She said \"hi\""`.
 
-Variables (`$name`) and function calls (`math(1+1)`) inside a string are replaced by their value. There is no way to escape a `$`: `"$abc"` always means the variable `abc` (and errors if it doesn't exist). A `$` that isn't followed by a letter, like in `"$5"`, is left alone. Function names are only replaced if the function exists, so `"(see below)"` is safe.
+Variables (`$name`) and function calls (`math(1+1)`) inside a string are replaced by their value. There is no way to escape a `$`. `"$abc"` always means the variable `abc` (and errors if it doesn't exist). A `$` that isn't followed by a letter, like in `"$5"`, is left alone. Function names are only replaced if the function exists, so `"(see below)"` is safe.
 
 These escape sequences are turned into the real thing when text is written to the terminal, which goes for `PRINT` and for the prompt of `INPUT()`:
 
@@ -586,7 +586,7 @@ var b = 5
 print math($a * $b)
 ```
 
-This will echo a value of 50 to the user. You can use `MATH()` inside a string too (`print "Total: math($a * $b)\n"`), and even nest it: `math(math($a * $b) / 2)`.
+This will echo a value of 50 to the user. You can use `MATH()` inside a string too (`print "Total: math($a * $b)\n"`), and even nest it, like `math(math($a * $b) / 2)`.
 
 #### c. Binary!
 
@@ -600,7 +600,7 @@ This will echo a value of `0b1111` to the user.
 
 #### d. And more
 
-math.js understands far more than this: `+ - * / ^ %`, parentheses, constants like `pi`, functions like `sqrt()`, `round()`, `min()`, `max()`, `sin()` and `log()`, even units (`5 cm to inch`). `MATH()` always uses math.js syntax. Dividing by zero gives `Infinity` rather than an error, but an expression that math.js can't read stops the program with `MATH(): ` followed by what math.js said.
+math.js understands far more than this, including `+ - * / ^ %`, parentheses, constants like `pi`, functions like `sqrt()`, `round()`, `min()`, `max()`, `sin()` and `log()`, and even units (`5 cm to inch`). `MATH()` always uses math.js syntax. Dividing by zero gives `Infinity` rather than an error, but an expression that math.js can't read stops the program with `MATH(): ` followed by what math.js said.
 
 ### 3.3. Arrays
 
@@ -622,7 +622,7 @@ You get an array back from some functions as well. All the ways to work with the
 | `var arr = [1, 2]`                | Create an array from a literal, or from a function that returns one. |
 | `var arr[+] = value`              | Add `value` to the end.                                              |
 | `var arr[2] = value`              | Set the element at index 2. The first index is 0.                    |
-| `var arr[-1] = value`             | A negative index counts from the end: `-1` is the last element.      |
+| `var arr[-1] = value`             | A negative index counts from the end, so `-1` is the last element.      |
 | `var arr[$i] = value`             | The index can be a variable.                                         |
 | `var arr[2] = @del`               | Remove the element at index 2. The elements after it shift down.     |
 | `$arr[2]`, `$arr[-1]`, `$arr[$i]` | Read an element.                                                     |
@@ -642,14 +642,14 @@ endwhile
 
 Things to know:
 
-- An index is a whole number, a variable, `+` (when setting) or `len` (when reading). You can't calculate inside the brackets; do the calculation with `MATH()` into a variable first.
-- Reading an index that doesn't exist gives the text `undefined`.
-- A name is either a variable or an array, never both. `var fruit = 5` fails when `fruit` is an array (`An array with this name already exists.`), and `var x = @arr` fails when `x` is a plain variable.
-- Elements can be anything, including objects and other arrays.
+* An index is a whole number, a variable, `+` (when setting) or `len` (when reading). You can't calculate inside the brackets, instead you'll have to perform the calculation with `MATH()` into a variable first.
+* Reading an index that doesn't exist gives the text `undefined`.
+* A name is either a variable or an array, never both. `var fruit = 5` fails when `fruit` is an array (`An array with this name already exists.`), and `var x = @arr` fails when `x` is a plain variable.
+* Elements can be anything, including objects and other arrays.
 
 ### 3.4. Objects
 
-An object is a collection of named values, written as JSON. Put `{path}` after the variable name to reach into it. A path is a series of keys separated by dots, and numbers pick elements from arrays.
+An object is a collection of named values, written as JSON. If you've ever worked with JavaScript, you'll feel right at home. Put `{path}` after the variable name to reach into it. A path is a series of keys separated by dots, and numbers pick elements from arrays. Let's look at an example:
 
 ```basic
 var user = {"name": "Ada", "langs": ["BASIC", "C"], "address": {"city": "London"}}
@@ -673,11 +673,11 @@ print "$user\n"
 | `$obj{a.b}`            | Read a value. A path that doesn't exist reads as `null`.          |
 | `$obj`                 | The whole object, as JSON text.                                   |
 
-- Keys can hold letters, digits and underscores, and are case sensitive.
-- A key can be a variable: `$obj{$key}` or `$obj{address.$field}`.
-- The keys `__proto__`, `constructor` and `prototype` are refused with `Invalid hierarchy`.
-- Inside an object or array literal, variables and functions are filled in and strings are escaped for you, so `var user = {"name": $name, "note": "hi $name"}` is valid JSON even when the name contains a quote.
-- A variable that holds JSON text, such as `var raw = "{\"a\": 1}"`, can also be used as an object.
+* Keys can hold letters, digits and underscores, and are case sensitive.
+* A key can also be a variable, like `$obj{$key}` or `$obj{address.$field}`.
+* The keys `__proto__`, `constructor` and `prototype` are refused with `Invalid hierarchy`.
+* Inside an object or array literal, variables and functions are filled in and strings are escaped for you, so `var user = {"name": $name, "note": "hi $name"}` is valid JSON even when the name contains a quote.
+* A variable that holds JSON text, such as `var raw = "{\"a\": 1}"`, can also be used as an object.
 
 #### References
 
@@ -696,7 +696,7 @@ Objects (and other things that can't be turned into text, like the process you g
 
 ### 3.5. Subroutines
 
-A subroutine is a named block of code that you can call from anywhere with `GOSUB`. Use them to avoid repeating yourself.
+Ever find yourself writing the same few lines over and over? A subroutine is a named block of code that you can call from anywhere with `GOSUB`, so you only have to write it once.
 
 ```basic
 sub greet
@@ -710,16 +710,16 @@ var who = "Grace"
 gosub greet
 ```
 
-- A `SUB` block is skipped when the program runs over it. It only runs when it's called, and `ENDSUB` takes it back to the line after the `GOSUB`.
-- **A subroutine must be defined before it is called.** Subroutines are registered when the program reaches the `SUB` line, so put them at the top of your file. Calling one that hasn't been reached yet gives `SUB <name>?`.
-- Subroutines have no parameters and no return value. Communicate through variables.
-- Subroutines can call other subroutines, and themselves, so watch out for infinite recursion.
-- Names aren't case sensitive and are everything after `SUB` or `GOSUB`, so keep them to one word.
-- `ENDSUB` outside of a `GOSUB` gives `ENDSUB without subroutine`, and a `SUB` without `ENDSUB` gives `Expected ENDSUB`.
+* A `SUB` block is skipped when the program runs over it. It only runs when it's called, and `ENDSUB` takes it back to the line after the `GOSUB`.
+* **A subroutine must be defined before it is called.** Subroutines are registered when the program reaches the `SUB` line, so put them at the top of your file. Calling one that hasn't been reached yet gives `SUB <name>?`.
+* Subroutines have no parameters and no return value. Communicate through variables.
+* Subroutines can call other subroutines, and themselves, so watch out for infinite recursion.
+* Names aren't case sensitive and are everything after `SUB` or `GOSUB`, so keep them to one word.
+* `ENDSUB` outside of a `GOSUB` gives `ENDSUB without subroutine`, and a `SUB` without `ENDSUB` gives `Expected ENDSUB`.
 
 ### 3.6. Reading files
 
-`FSREAD()` reads a file and gives you its contents. Relative paths start at the folder your Terminal is in; a path with a drive letter (`U:/...`) works from anywhere.
+`FSREAD()` reads a file and gives you its contents. Relative paths start at the folder your Terminal is in. A path with a drive letter, like `U:/...`, works from anywhere.
 
 ```basic
 var notes = fsread("notes.txt")
@@ -761,11 +761,11 @@ var req{responseType} = "json"
 var created = http($req)
 ```
 
-JSON responses become arrays and objects you can read with `[]` and `{}`. All of the options are in the [Functions glossary](./functions-glossary.md#the-http-function). Because Sacruda runs in your browser, the browser's usual rules (CORS) apply: a server has to allow Sacruda to call it.
+JSON responses become arrays and objects you can read with `[]` and `{}`. All of the options are in the [Functions glossary](./functions-glossary.md#the-http-function). Because Sacruda runs in your browser, the browser's usual rules (CORS) apply. This means that a server has to allow Sacruda to call it.
 
 ### 3.8. Processes
 
-Everything that runs in Sacruda is a process with a PID. `GETPROC()` gives you a live reference to a running process, `INVOKE()` calls a method on it, and `KILL` ends it:
+Everything that runs in Sacruda is a process with a PID, and BASIC can talk to them. `GETPROC()` gives you a live reference to a running process, `INVOKE()` calls a method on it, and `KILL` ends it. Here's a program that does all three:
 
 ```basic
 var pid = input("PID: ")
@@ -791,7 +791,7 @@ invoke($proc, "killSelf")
 
 ### 3.9. Preferences
 
-`PREF()` gives you a snapshot of the current user's preferences as an object, and `SETPREF` changes one. `SETPREF` needs both the path and the value in quotes; the path uses dots to dig through the preferences.
+`PREF()` gives you a snapshot of the current user's preferences as an object, and `SETPREF` changes one. `SETPREF` needs both the path and the value in quotes. The path uses dots to dig through the preferences.
 
 ```basic
 var prefs = pref()
@@ -802,12 +802,12 @@ setpref "desktop.theme" "light"
 
 Variables in the path and the value are filled in, and functions in the value are run. Objects along the path that don't exist are created. A missing path gives `No hierarchy found. Did you wrap it in a string?`, anything other than one path and one value gives `SETPREF takes exactly one value`.
 
-> [!WARNING]
+> [!CAUTION]
 > `SETPREF` always stores its value as **text**. `setpref "some.flag" "false"` stores the text `false`, which counts as true wherever text is checked for truth. A setting that needs a real boolean or number can't be set properly with `SETPREF`.
 
 ### 3.10. How functions work
 
-A function call is a name followed by arguments in parentheses, like `math(1 + 2)`. Function names are made of letters only and aren't case sensitive. A call can show up anywhere a `$variable` can: in a string, on the right side of a `VAR`, in an `IF` or `WHILE` condition, or inside another function's arguments.
+A function call is a name followed by arguments in parentheses, like `math(1 + 2)`. Function names are made of letters only and aren't case sensitive. A call can show up anywhere a `$variable` can, such as in a string, on the right side of a `VAR`, in an `IF` or `WHILE` condition, or inside another function's arguments.
 
 ```basic
 var sum = math(1 + 2)
@@ -816,12 +816,12 @@ if now() gt 0 then print "Time exists\n"
 var half = math(math(6 * 7) / 2)
 ```
 
-- Arguments are separated by commas. Commas inside strings, `()`, `[]` and `{}` don't count.
-- An argument is read like a `VAR` value (see §2.4): numbers, `true`, `false`, `null` and JSON are turned into their real type, anything else is text. A lone `$variable` is passed on as it is, so objects arrive as objects.
-- A name is only a function call if the function exists. `hello(world)` is left alone.
-- A call on a line of its own is fine too, which is handy for functions that do something rather than give something back: `invoke($proc, "killSelf")`.
-- What a function gives back is put in its place as text; objects become JSON, and "nothing" becomes an empty string. When that result is assigned with `VAR`, it's parsed to a native type again.
-- `INPUT()` answers are parsed too: typing `42` gives you the number 42, `true` gives you a boolean.
+* Arguments are separated by commas. Commas inside strings, `()`, `[]` and `{}` don't count.
+* An argument is read like a `VAR` value (see §2.4). Numbers, `true`, `false`, `null` and JSON are turned into their real type, and anything else is text. A lone `$variable` is passed on as it is, so objects arrive as objects.
+* A name is only a function call if the function exists. `hello(world)` is left alone.
+* A call on a line of its own is fine too, which is handy for functions that do something rather than give something back, such as `invoke($proc, "killSelf")`.
+* What a function gives back is put in its place as text. Objects become JSON, and "nothing" becomes an empty string. When that result is assigned with `VAR`, it's parsed to a native type again.
+* `INPUT()` answers are parsed too. Typing `42` gives you the number 42, and typing `true` gives you a boolean.
 
 The full list is in the [Functions glossary](./functions-glossary.md).
 
@@ -829,7 +829,7 @@ The full list is in the [Functions glossary](./functions-glossary.md).
 
 ### 4.1. Keywords
 
-Every keyword is listed here. Keywords aren't case sensitive.
+Here's every keyword, all in one place. Just like everything else in Sacruda BASIC, keywords aren't case sensitive.
 
 | Keyword                      | Description                                                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -851,7 +851,7 @@ Every keyword is listed here. Keywords aren't case sensitive.
 | `KILL pid`                   | Kill a process (see §3.8).                                                                                    |
 | `SETPREF "path" "value"`     | Change a preference (see §3.9).                                                                               |
 
-`ENDIF` and `ENDWHILE` aren't keywords in the strict sense; any unknown line that starts with `end` is ignored (see §2.8). `THEN`, `DO`, `NOT` and the condition words (`EQ`, `NEQ`, `GT`, `GTE`, `LT`, `LTE`) are part of the statements they live in. `@arr` and `@del` are special values for `VAR`.
+`ENDIF` and `ENDWHILE` aren't keywords in the strict sense. Any unknown line that starts with `end` is ignored (see §2.8). `THEN`, `DO`, `NOT` and the condition words (`EQ`, `NEQ`, `GT`, `GTE`, `LT`, `LTE`) are part of the statements they live in. `@arr` and `@del` are special values for `VAR`.
 
 ### 4.2. Built-in variables
 
@@ -861,11 +861,11 @@ These can be read like any other variable.
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `$mode`  | The mode this copy of Sacruda runs in (`release` unless the server says otherwise).                                                                                                                                      |
 | `$build` | The build of Sacruda, normally a git hash. `unknown` if it can't be determined.                                                                                                                                          |
-| `$err`   | The message of the last error. It only exists once an error has happened: reading it earlier gives `No such variable err`. Most errors stop the program, so you'll see it after a failed `KILL`, or in interactive mode. |
+| `$err`   | The message of the last error. Most errors stop the program, so you'll see it after a failed `KILL`, or in interactive mode. |
 
 ### 4.3. Error messages
 
-All of these stop the program, except for a failed `KILL`, which only sets `$err`.
+When something goes wrong, you'll want to know what it means. All of these errors stop the program, except for a failed `KILL`, which only sets `$err`.
 
 | Message                                               | Cause                                                                        |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -899,21 +899,21 @@ All of these stop the program, except for a failed `KILL`, which only sets `$err
 
 ### 4.4. Things to look out for
 
-A quick list of the things that trip people up most:
+Sacruda BASIC has a few quirks that trip people up. Take a quick look through this list before you file a bug report:
 
-- `PRINT` doesn't add a new line. End with `\n`.
-- `print "Hello " $name` drops `$name`. Everything has to be inside the quotes: `print "Hello $name"`.
-- Variable names are at most 6 letters, without digits.
-- `=` needs a space on both sides: `var x=5` is a syntax error.
-- Use `EQ`, `NEQ`, `GT`, `GTE`, `LT` and `LTE`. `==` and `>` and friends silently count as true. There is no `AND`, `OR` or `ELSE`.
-- There are no arithmetic operators (use `MATH()`) and no concatenation operator (use `"$a$b"`).
-- A `SUB` has to run before its `GOSUB`: define your subroutines at the top.
-- `true`, `false` and `null` have to be lowercase.
-- Comments need a line of their own.
-- Tab characters are removed from the source, even inside strings.
-- `$` followed by a letter inside a string is always a variable. There's no escape.
-- `var b = $a` shares objects instead of copying them.
-- `INPUT()` needs a prompt (`input("")` for none).
-- `SETPREF` stores text, not booleans or numbers.
-- A program runs at 10ms per line unless you pass `--slowdown=0`.
-- A line starting with `end` that isn't a real keyword is ignored without a warning.
+* `PRINT` doesn't add a new line. End with `\n`.
+* `print "Hello " $name` drops `$name`. Everything has to be inside the quotes, like `print "Hello $name"`.
+* Variable names are at most 6 letters, without digits.
+* `=` needs a space on both sides. `var x=5` is a syntax error.
+* Use `EQ`, `NEQ`, `GT`, `GTE`, `LT` and `LTE`. `==` and `>` and friends silently count as true. There is no `AND`, `OR` or `ELSE`.
+* There are no arithmetic operators (use `MATH()`) and no concatenation operator (use `"$a$b"`).
+* A `SUB` has to run before its `GOSUB`, so define your subroutines at the top.
+* `true`, `false` and `null` have to be lowercase.
+* Comments need a line of their own.
+* Tab characters are removed from the source, even inside strings.
+* `$` followed by a letter inside a string is always a variable. There's no escape.
+* `var b = $a` shares objects instead of copying them.
+* `INPUT()` needs a prompt (`input("")` for none).
+* `SETPREF` stores text, not booleans or numbers.
+* A program runs at 10ms per line unless you pass `--slowdown=0`.
+* A line starting with `end` that isn't a real keyword is ignored without a warning.

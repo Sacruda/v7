@@ -1,29 +1,28 @@
 # Functions glossary
 
-Sacruda BASIC functions are tools that give some kind of value. This page explains which functions there are, and how they can be used. For more information about functions themselves, and how you can use them in your program, take a look at the [Programmer guide](./programmer-guide.md), especially [§3.11](./programmer-guide.md#311-how-functions-work).
+Sacruda BASIC functions are tools that give some kind of value. This page explains which functions there are, and how you can put them to work in your own programs. For more information about functions themselves, and how you can use them in your program, take a look at the [Programmer guide](./programmer-guide.md), especially [§3.10](./programmer-guide.md#310-how-functions-work).
 
-Function names aren't case sensitive; `env("X")`, `ENV("X")` and `Env("X")` are the same.
+Function names aren't case sensitive, so `env("X")`, `ENV("X")` and `Env("X")` are the same.
 
-| Function                                           | Gives back                                  |
-| -------------------------------------------------- | ------------------------------------------- |
-| [`ENV(name)`](#the-env-function)                   | An environment variable.                    |
-| [`FSREAD(path)`](#the-fsread-function)             | The contents of a file.                     |
-| [`GETPROC(pid)`](#the-getproc-function)            | A running process.                          |
-| [`HTTP(request)`](#the-http-function)              | The response to an HTTP request.            |
-| [`HTTPREQUEST(method, url)`](#the-httprequest-function) | A request object for `HTTP()`.         |
-| [`INPUT(prompt, hidden)`](#the-input-function)     | What the user typed.                        |
-| [`INVOKE(object, method, ...)`](#the-invoke-function) | The result of a method call.             |
-| [`KEYS(object)`](#the-keys-function)               | The keys of an object.                      |
-| [`KMOD(id)`](#the-kmod-function)                   | A kernel module.                            |
-| [`MATH(expression)`](#the-math-function)           | The result of a calculation.                |
-| [`NOW()`](#the-now-function)                       | The current time.                           |
-| [`PREF()`](#the-pref-function)                     | The user's preferences.                     |
-| [`TYPEOF(value)`](#the-typeof-function)            | The type of a value.                        |
-| [`UUID()`](#the-uuid-function)                     | A random UUID.                              |
+| Function                                                | Gives back                       |
+| ------------------------------------------------------- | -------------------------------- |
+| [`ENV(name)`](#the-env-function)                        | An environment variable.         |
+| [`FSREAD(path)`](#the-fsread-function)                  | The contents of a file.          |
+| [`GETPROC(pid)`](#the-getproc-function)                 | A running process.               |
+| [`HTTP(request)`](#the-http-function)                   | The response to an HTTP request. |
+| [`HTTPREQUEST(method, url)`](#the-httprequest-function) | A request object for `HTTP()`.   |
+| [`INPUT(prompt, hidden)`](#the-input-function)          | What the user typed.             |
+| [`INVOKE(object, method, ...)`](#the-invoke-function)   | The result of a method call.     |
+| [`KEYS(object)`](#the-keys-function)                    | The keys of an object.           |
+| [`MATH(expression)`](#the-math-function)                | The result of a calculation.     |
+| [`NOW()`](#the-now-function)                            | The current time.                |
+| [`PREF()`](#the-pref-function)                          | The user's preferences.          |
+| [`TYPEOF(value)`](#the-typeof-function)                 | The type of a value.             |
+| [`UUID()`](#the-uuid-function)                          | A random UUID.                   |
 
 ## The ENV function
 
-With `ENV(name)`, you can get any environment variable of a given name. Names aren't case sensitive. A variable that doesn't exist gives an empty string, and objects are given back as JSON. For example:
+With `ENV(name)`, you can get any environment variable of a given name. Names aren't case sensitive. A variable that doesn't exist gives an empty string. For example:
 
 ```basic
 var user = env("CURRENTUSER")
@@ -37,7 +36,7 @@ For more information, go to section §3.1 of the programmer guide, we talk about
 
 ## The FSREAD function
 
-With `FSREAD(path)`, you can read a file's content and put it into a variable. Relative paths start at the folder the Terminal is in; a path with a drive letter works from anywhere. For example, to read the list of installed user applications, one could use this code:
+With `FSREAD(path)`, you can read a file's content and put it into a variable. Relative paths start at the folder the Terminal is in. A path with a drive letter works from anywhere. For example, to read the list of installed user applications, one could use this code:
 
 ```basic
 var apps = fsread("U:/System/Config/DistribSvc/InstalledPackages.json")
@@ -55,7 +54,7 @@ If the file holds valid JSON, the variable becomes that array or object. Any oth
 
 ## The GETPROC function
 
-`GETPROC(pid)` gives you the running process with that PID, or an empty string if there is none. What you get is a live reference to the process itself: read its properties with `{...}` and call its methods with [`INVOKE()`](#the-invoke-function).
+`GETPROC(pid)` gives you the running process with that PID, or an empty string if there is none. What you get is a live reference to the process itself. Read its properties with `{...}` and call its methods with [`INVOKE()`](#the-invoke-function).
 
 ```basic
 var proc = getproc(1234)
@@ -67,14 +66,14 @@ if $proc then print "PID $proc{pid} is alive\n"
 
 `HTTP(request)` sends an HTTP request and gives back the response body. The request is an object with these keys:
 
-| Key              | Required | Description                                                                             |
-| ---------------- | -------- | --------------------------------------------------------------------------------------- |
-| `method`         | yes      | The HTTP method, such as `GET` or `POST`.                                               |
-| `url`            | yes      | The full URL.                                                                           |
-| `responseType`   |          | How the response is read, such as `json` or `text`.                                     |
-| `auth`           |          | Sent as the `Authorization` header, for example `Bearer abc123`.                        |
-| `body`           |          | The data to send.                                                                       |
-| `bodyIsFormData` |          | Set to `true` to send `body` as form data.                                              |
+| Key              | Required | Description                                                      |
+| ---------------- | -------- | ---------------------------------------------------------------- |
+| `method`         | yes      | The HTTP method, such as `GET` or `POST`.                        |
+| `url`            | yes      | The full URL.                                                    |
+| `responseType`   |          | How the response is read, such as `json` or `text`.              |
+| `auth`           |          | Sent as the `Authorization` header, for example `Bearer abc123`. |
+| `body`           |          | The data to send.                                                |
+| `bodyIsFormData` |          | Set to `true` to send `body` as form data.                       |
 
 JSON responses become arrays and objects, which you can read with `[]` and `{}`. An invalid URL stops the program with `HTTP: invalid URL`, and a request that fails with `HTTP: call failed catastrophically: ...`. Because Sacruda runs in your browser, the browser's usual rules (CORS) apply.
 
@@ -117,13 +116,13 @@ var name = input("What is your name? ")
 var secret = input("Password: ", true)
 ```
 
-- Always give a prompt. Use `""` for none: calling `INPUT()` without arguments shows the prompt `undefined`.
-- The prompt can contain [escape sequences](./programmer-guide.md#29-strings-and-escape-sequences) like `\n`.
-- Like any value that's put in a variable, an answer that looks like a number, a boolean, an array or an object is converted: typing `42` gives you the number 42.
+* Always give a prompt, and use `""` for none. Calling `INPUT()` without arguments shows the prompt `undefined`.
+* The prompt can contain [escape sequences](./programmer-guide.md#29-strings-and-escape-sequences) like `\n`.
+* Like any value that's put in a variable, an answer that looks like a number, a boolean, an array or an object is converted. Typing `42` gives you the number 42.
 
 ## The INVOKE function
 
-`INVOKE(object, method, arguments...)` calls a method on an object and gives back the result. The object is usually something from [`GETPROC()`](#the-getproc-function) or [`KMOD()`](#the-kmod-function); everything after the method name is passed to the method as arguments. Asynchronous methods are waited for. A method that doesn't return anything gives an empty string, and objects that are returned are references.
+`INVOKE(object, method, arguments...)` calls a method on an object and gives back the result. The object is usually something from [`GETPROC()`](#the-getproc-function). Everything after the method name is passed to the method as arguments. Asynchronous methods are waited for. A method that doesn't return anything gives an empty string, and objects that are returned are references.
 
 ```basic
 var proc = getproc($pid)
@@ -143,20 +142,9 @@ var fields = keys($user)
 print "$fields[len] fields, the first one is $fields[0]\n"
 ```
 
-## The KMOD function
-
-`KMOD(id)` gives you the kernel module with that ID (for example `soundbus` or `env`) as an object, to use with [`INVOKE()`](#the-invoke-function). An ID that doesn't exist gives an empty result.
-
-This is powerful, so it's switched off unless the preference `globalSettings.basicAllowKmods` is on. Without it, the program stops with `KMOD: no permission`.
-
-```basic
-var bus = kmod("soundbus")
-invoke($bus, "playSound", "arcos.click")
-```
-
 ## The MATH function
 
-`MATH(expression)` calculates an expression and gives back the result. It's powered by [math.js](https://mathjs.org/docs/expressions/syntax.html), so it understands far more than the basics: `+ - * / ^ %`, parentheses, constants like `pi`, functions like `sqrt()`, `round()`, `floor()`, `random()`, `min()`, `max()`, `sin()`, `log()` and `bin()`, and even units (`5 cm to inch`). Variables are filled in before the calculation happens.
+`MATH(expression)` calculates an expression and gives back the result. It's powered by [math.js](https://mathjs.org/docs/expressions/syntax.html), so it understands far more than the basics, including `+ - * / ^ %`, parentheses, constants like `pi`, functions like `sqrt()`, `round()`, `floor()`, `random()`, `min()`, `max()`, `sin()`, `log()` and `bin()`, and even units (`5 cm to inch`). Variables are filled in before the calculation happens.
 
 ```basic
 var radius = 3
@@ -188,17 +176,17 @@ print "Took math(now() - $start) ms\n"
 
 ## The PREF function
 
-`PREF()` gives you a snapshot of the current user's preferences as an object. Reading it doesn't change anything; use `SETPREF` (§3.9 of the programmer guide) to change a preference.
+`PREF()` gives you a snapshot of the current user's preferences as an object. Reading it doesn't change anything. Use `SETPREF` (§3.9 of the programmer guide) to change a preference.
 
 ```basic
 var prefs = pref()
 
-print "Kmods allowed: $prefs{globalSettings.basicAllowKmods}\n"
+print "Current theme: $prefs{desktop.theme}\n"
 ```
 
 ## The TYPEOF function
 
-`TYPEOF(value)` gives back the type of a value as text: `string`, `number`, `boolean` or `object`. Arrays, objects and `null` are all `object`.
+`TYPEOF(value)` gives back the type of a value as text, which is `string`, `number`, `boolean` or `object`. Arrays, objects and `null` are all `object`.
 
 ```basic
 var n = 5
