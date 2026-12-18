@@ -1,4 +1,5 @@
-import type { IBasicCommandConstructor } from "$interfaces/basic/IBasicCommand";
+import type { IBasicCommand, IBasicCommandConstructor } from "$interfaces/basic/IBasicCommand";
+import type { Constructs } from "$interfaces/common";
 import type { IArcBasicEngine } from "$interfaces/IArcBasicEngine";
 import { Log } from "$ts/logging";
 import { Sleep } from "$ts/sleep";
@@ -30,7 +31,7 @@ export class ArcBasicEngine implements IArcBasicEngine {
   private stderr: BasicLang.StdoutCallback = () => {};
   private subroutines: Record<string, BasicLang.SubRoutine> = {};
   private functions: Record<string, BasicLang.Fn> = {};
-  private commands: IBasicCommandConstructor[] = [];
+  private commands: Constructs<IBasicCommand>[] = [];
   private DEBUG = false;
   private filename: string = "<anonymous>";
   private stackFrames: BasicLang.BasicStackFrame[] = [];
@@ -65,7 +66,7 @@ export class ArcBasicEngine implements IArcBasicEngine {
   }
 
   private indexCommands() {
-    for (const command of this.commands) {
+    for (const command of this.commands as IBasicCommandConstructor[]) {
       const keyword = command.keyword.toLowerCase();
 
       if (/\s/.test(keyword)) this.spacedCommands.push(command);
