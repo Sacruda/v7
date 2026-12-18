@@ -12,6 +12,8 @@ export class BasicInteractive extends Process {
   Config: BasicLang.Config;
   Program: string[] = [];
 
+  //#region LIFECYCLE
+
   constructor(pid: number, parentPid: number, config: BasicLang.Config) {
     super(pid, parentPid);
 
@@ -20,6 +22,8 @@ export class BasicInteractive extends Process {
 
     config.stdout("READY.\n");
   }
+
+  //#endregion
 
   async ReadLine(): Promise<void> {
     const line = await this.Config.stdin("");
