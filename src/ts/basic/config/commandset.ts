@@ -1,3 +1,5 @@
+import type { IBasicCommand } from "$interfaces/basic/IBasicCommand";
+import type { Constructs } from "$interfaces/common";
 import { EndsubCommand } from "../commands/endsub";
 import { ErrorCommand } from "../commands/error";
 import { GostartCommand } from "../commands/gostart";
@@ -11,9 +13,8 @@ import { StopCommand } from "../commands/stop";
 import { SubCommand } from "../commands/sub";
 import { VarCommand } from "../commands/var";
 import { WhileCommand } from "../commands/while";
-import type { BasicCommand } from "../engine/command";
 
-export const BasicCommandSet: (typeof BasicCommand)[] = [
+export const BasicCommandSet: Constructs<IBasicCommand>[] = [
   EndsubCommand,
   ErrorCommand,
   GostartCommand,

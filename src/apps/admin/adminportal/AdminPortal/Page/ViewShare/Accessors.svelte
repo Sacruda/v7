@@ -17,7 +17,7 @@
 
 <div class="section accessors">
   <h1>Direct File Accessors</h1>
-  <div class="table-wrapper accessor-list">
+  <div class="utility-table-wrapper accessor-list">
     <table>
       <thead>
         <tr>

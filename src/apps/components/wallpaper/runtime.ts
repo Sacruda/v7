@@ -57,22 +57,7 @@ export class WallpaperRuntime extends AppProcess implements IWallpaperRuntime {
 
   async render() {
     if (await this.closeIfSecondInstance()) return false;
-
-    try {
-      await this.updateContents();
-    } catch (e) {
-      MessageBox(
-        {
-          title: "Failed to load the desktop",
-          message: "Sacruda wasn't able to load your desktop icons. Please restart to try again.",
-          buttons: [BTN_OKAY_SUG],
-          image: "ErrorIcon",
-          sound: "arcos.dialog.error",
-        },
-        this.parentPid
-      );
-      this.closeWindow();
-    }
+    await this.updateContents();
   }
 
   //#endregion
@@ -91,7 +76,17 @@ export class WallpaperRuntime extends AppProcess implements IWallpaperRuntime {
 
       this.findAndDeleteOrphans(this.contents());
     } catch {
-      return;
+      MessageBox(
+        {
+          title: "Failed to load the desktop",
+          message: "Sacruda wasn't able to load your desktop icons. Please restart to try again.",
+          buttons: [BTN_OKAY_SUG],
+          image: "ErrorIcon",
+          sound: "arcos.dialog.error",
+        },
+        this.parentPid
+      );
+      this.closeWindow();
     }
     this.loading.set(false);
   }

@@ -20,6 +20,7 @@ import type { ReadableServiceStore, Service, ServiceChangeResult, ServiceStore }
 import { LogLevel } from "$types/shared/logging";
 import type { IBaseService, IServiceHost, ServiceIdentifier } from "../../interfaces/IServiceHost";
 import { arcFindService } from "./services/ArcFindSvc";
+import { friendsService } from "./services/FriendsSvc";
 import { migrationService } from "./services/MigrationSvc";
 import { systemShortcutsService } from "./services/SystemShortcutsSvc";
 import { trayHostService } from "./services/TrayHostSvc";
@@ -48,7 +49,7 @@ export class ServiceHost extends Process implements IServiceHost {
       if (!service.initialState || service.initialState != "started") continue;
       service.id = id;
 
-      const startResult = await this.startService(id, broadcast);
+      const startResult = await this.startService(id, (m) => broadcast?.(`${service.name}: ${m}`));
       if (startResult.startsWith("err_") && startResult !== "err_startCondition") {
         startErrors[service.name] = startResult;
         broadcast?.(`Service ${service.name} failed to start.`);
@@ -127,6 +128,7 @@ export class ServiceHost extends Process implements IServiceHost {
     ["LibMgmtSvc", { ...libraryManagementService }],
     ["MigrationSvc", { ...migrationService }],
     ["RecentFilesSvc", { ...recentFilesService }],
+    ["FriendsSvc", { ...friendsService }],
   ]);
 
   public loadStore(store: ServiceStore) {

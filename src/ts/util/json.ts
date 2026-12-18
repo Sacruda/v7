@@ -1,10 +1,13 @@
 export function tryJsonParse<T = any>(input: any): T {
-  // if (!input) return undefined as T;
+  if (typeof input !== "string") return input as T;
+
+  // test if it's not a valid json string
+  if (!/^[ \t\n\r]*["{\[\-0-9tfn]/.test(input)) return input as T;
 
   try {
     return JSON.parse(input) as T;
   } catch {
-    return input;
+    return input as T;
   }
 }
 
@@ -57,4 +60,15 @@ export function validateObject(target: ValidationObject, validation: ValidationO
   }
 
   return true;
+}
+
+export function isInsideJsonString(source: string, index: number): boolean {
+  let inside = false;
+
+  for (let i = 0; i < index; i++) {
+    if (source[i] === "\\" && inside) i++;
+    else if (source[i] === '"') inside = !inside;
+  }
+
+  return inside;
 }

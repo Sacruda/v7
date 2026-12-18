@@ -4,7 +4,7 @@ import type { IUserDaemon } from "$interfaces/IUserDaemon";
 import type { ParsedPsaItem } from "$interfaces/modules/IPsaKernelModule";
 import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
 import type { IApplicationStorage } from "$interfaces/services/IApplicationStorage";
-import { Daemon, Env, Psa, Stack, State, SysDispatch } from "$ts/env";
+import { Daemon, Env, Kernel, Psa, Stack, State, SysDispatch } from "$ts/env";
 import { Process } from "$ts/kernel/mods/stack/process/instance";
 import { DefaultUserPreferences } from "$ts/user/default";
 import type { AppContextMenu, ContextMenuItem } from "$types/apps";
@@ -17,11 +17,7 @@ import type { RenderArgs } from "$types/system/process";
 import type { UserPreferences } from "$types/user";
 import type { Draggable } from "@neodrag/vanilla";
 import { mount } from "svelte";
-import {
-  type App,
-  type AppProcessData,
-  type ToastMessage,
-} from "../../types/apps/app";
+import { type App, type AppProcessData, type ToastMessage } from "../../types/apps/app";
 import { Sleep } from "../sleep";
 import { Store } from "../writable";
 import { AppRuntimeError } from "./error";
@@ -105,6 +101,7 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   async ShowToast(toast: ToastMessage, durationMs: number = 3000) {
+    Kernel.LogOperation("kproc", "$", "ShowToast");
     await this.HideToast();
 
     this.toastMessage.set(toast);
@@ -114,12 +111,14 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   async HideToast() {
+    Kernel.LogOperation("kproc", "$", "HideToast");
     this.toastMessage.set(undefined);
     clearTimeout(this.toastTimeout);
     await Sleep(200); // Delay to wait for the hide animation
   }
 
   async closeWindow(kill = true) {
+    Kernel.LogOperation("kproc", "$", "closeWindow");
     this.Log(`Closing window ${this.pid}`);
 
     const canClose = this._disposed || (this.onClose ? await this.onClose() : true);
@@ -165,6 +164,7 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   async __render__(body: HTMLDivElement) {
+    Kernel.LogOperation("kproc", "$", "__render__");
     this.STATE = "rendering";
     this.startKeyboardShortcutListener();
 
@@ -214,6 +214,7 @@ export class AppProcess extends Process implements IAppProcess {
   //#endregion
 
   async CrashDetection() {
+    Kernel.LogOperation("kproc", "$", "CrashDetection");
     while (true) {
       if (this.crashReason) throw new AppRuntimeError(this.crashReason);
       if (this._disposed) break;
@@ -223,10 +224,12 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   getSingleton(): this[] {
+    Kernel.LogOperation("kproc", "$", "getSingleton");
     return (Stack.renderer?.getAppInstances(this.app.data.id, this.pid) || []) as this[];
   }
 
   async closeIfSecondInstance(): Promise<this | undefined> {
+    Kernel.LogOperation("kproc", "$", "closeIfSecondInstance");
     if (this.STATE !== "rendering") {
       throw new AppRuntimeError(
         "Violation: only call closeIfSecondInstance in IAppProcess.render so that it doesn't hang the stack."
@@ -247,6 +250,7 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   getWindow() {
+    Kernel.LogOperation("kproc", "$", "getWindow");
     if (this.STATE === "starting") {
       throw new AppRuntimeError("Violation: Called getWindow during process startup: there's no window at this point.");
     }
@@ -255,6 +259,7 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   getBody() {
+    Kernel.LogOperation("kproc", "$", "getBody");
     if (this.STATE === "starting") {
       throw new AppRuntimeError("Violation: Called getBody during process startup: there's no window body at this point.");
     }
@@ -263,16 +268,19 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   hasOverlays(): boolean {
+    Kernel.LogOperation("kproc", "$", "hasOverlays");
     return !!this.getWindow()?.querySelectorAll("div.window-overlay-wrapper")?.length;
   }
 
   public startKeyboardShortcutListener() {
+    Kernel.LogOperation("kproc", "$", "startKeyboardShortcutListener");
     this.Log("Starting keyboard shortcut listener!");
 
     document.addEventListener("keydown", (e) => this.processKeyboardEvent(e));
   }
 
   public stopKeyboardShortcutListener() {
+    Kernel.LogOperation("kproc", "$", "stopKeyboardShortcutListener");
     this.Log("Stopping keyboard shortcut listener!", LogLevel.warning);
 
     document.removeEventListener("keydown", (e) => this.processKeyboardEvent(e));
@@ -288,6 +296,7 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   private async processKeyboardEvent(e: KeyboardEvent) {
+    Kernel.LogOperation("kproc", "$", "processKeyboardEvent");
     if (!e.key || this.hasOverlays() || this._disposed) return;
 
     let focusingTextArea = false;
@@ -332,6 +341,7 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   public unfocusActiveElement() {
+    Kernel.LogOperation("kproc", "$", "unfocusActiveElement");
     const el = document.activeElement as HTMLButtonElement;
     if (!el || el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el.isContentEditable) return;
 
@@ -339,6 +349,7 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   async spawnOverlay(id: string, ...args: any[]) {
+    Kernel.LogOperation("kproc", "$", "spawnOverlay");
     const metadata = this.overlayStore[id];
 
     if (!metadata) {
@@ -365,39 +376,48 @@ export class AppProcess extends Process implements IAppProcess {
   }
 
   async spawnApp<T extends IProcess = IAppProcess>(id: string, parentPid?: number | undefined, ...args: any[]) {
+    Kernel.LogOperation("kproc", "$", "spawnApp");
     return await Daemon?.spawn?.spawnApp<T>(id, parentPid ?? this.parentPid, {}, ...args);
   }
 
   async spawnOverlayApp<T extends IProcess = IAppProcess>(id: string, parentPid?: number | undefined, ...args: any[]) {
+    Kernel.LogOperation("kproc", "$", "spawnOverlayApp");
     return await Daemon?.spawn?.spawnApp<T>(id, parentPid ?? this.parentPid, { asOverlay: true }, ...args);
   }
 
   async elevate(id: string) {
+    Kernel.LogOperation("kproc", "$", "elevate");
     if (!this.elevations[id]) return false;
     return await Daemon!.elevation!.manuallyElevate(this.elevations[id]);
   }
 
   appStore() {
+    Kernel.LogOperation("kproc", "$", "appStore");
     return Daemon?.serviceHost?.getService("AppStorage") as IApplicationStorage;
   }
 
   async getIcon(id: string): Promise<string> {
+    Kernel.LogOperation("kproc", "$", "getIcon");
     return Daemon?.icons?.getIcon(id)!;
   }
 
   getIconCached(id: string): string {
+    Kernel.LogOperation("kproc", "$", "getIconCached");
     return Daemon?.icons?.getIconCached(id)! || id;
   }
 
   getIconStore(id: string): ReadableStore<string> {
+    Kernel.LogOperation("kproc", "$", "getIconStore");
     return Daemon?.icons?.getIconStore(id)!;
   }
 
   blink() {
+    Kernel.LogOperation("kproc", "$", "blink");
     this.blinking.set(!this.blinking());
   }
 
   GetPsa(location?: string): ParsedPsaItem | undefined {
+    Kernel.LogOperation("kproc", "$", "getPsa");
     return Psa.GetPsaFor(this.app.id, location);
   }
 }

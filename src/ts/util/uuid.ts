@@ -1,17 +1,19 @@
 export function UUID() {
-  if (window.crypto?.randomUUID!) return crypto.randomUUID();
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
 
   return fallbackRandomUUID();
 }
 
 function fallbackRandomUUID() {
-  let timestamp = new Date().getTime();
-  let performanceTime = (performance && performance.now && performance.now() * 1000) || 0;
+  const bytes = new Uint8Array(16);
 
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (char) {
-    let random = (timestamp + performanceTime) % 16 | 0;
-    timestamp = Math.floor(timestamp / 16);
-    performanceTime = Math.floor(performanceTime / 16);
-    return (char === "x" ? random : (random & 0x3) | 0x8).toString(16);
-  });
+  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; // v4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80; // rfc4122
+
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }

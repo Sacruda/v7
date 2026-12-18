@@ -1,17 +1,17 @@
 <script lang="ts">
-  import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
+  import type { IArcFindService } from "$interfaces/services/IArcFindService";
   import Icon from "$lib/Icon.svelte";
   import type { SearchItem } from "$types/services/search";
   import type { FuseResult } from "fuse.js";
 
-  const { result, i, process }: { result: FuseResult<SearchItem>; i: number; process: IShellRuntime } = $props();
-  const { SelectionIndex } = process.arcFind! ?? {};
+  const { result, i, service }: { result: FuseResult<SearchItem>; i: number; service: IArcFindService } = $props();
+  const { SelectionIndex } = service;
 </script>
 
 <button
   class="list-item"
   title={result.item.description}
-  onclick={() => process.arcFind?.Trigger(result.item)}
+  onclick={() => service?.Trigger(result.item)}
   class:selected={i == $SelectionIndex}
 >
   <Icon icon={result.item.image ?? "EmptyMimeIcon"} />

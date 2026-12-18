@@ -34,12 +34,10 @@
   });
 
   async function update() {
-    try {
-      const root = await Fs.readDir(UserPaths.Home);
-      if (!root) return;
+    const root = await Fs.readDir(UserPaths.Home);
+    if (!root) return;
 
-      dirs = root?.dirs;
-    } catch {}
+    dirs = root?.dirs;
   }
 </script>
 

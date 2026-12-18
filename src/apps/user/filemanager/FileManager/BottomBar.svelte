@@ -25,11 +25,8 @@
       const driveIdentifier = getDriveLetter($path, true);
 
       if (driveIdentifier) {
-        try {
-          const drive = Fs.getDriveByLetter(driveIdentifier.slice(0, -1), false);
-
-          driveLabel = drive?.label || "";
-        } catch {}
+        const drive = Fs.getDriveByLetter(driveIdentifier.slice(0, -1), false);
+        driveLabel = drive?.label || "";
       }
     });
   });

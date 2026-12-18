@@ -7,7 +7,7 @@ export class VarCommand extends BasicCommand {
   async execute(line: string): Promise<string | undefined> {
     const match = line.match(REGEXES.VARSET);
 
-    if (!match?.groups) return line;
+    if (!match?.groups) return `Syntax error in VAR`;
 
     const { key, value, idx, hierarchy } = match.groups ?? {};
 

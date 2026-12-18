@@ -27,10 +27,11 @@ interface ActiveRead {
   resolve: (input: string) => void;
   reject: (e: unknown) => void;
   conceiled: boolean;
+  saveHistory: boolean;
 }
 
 type CheckHandler = (text: string) => boolean;
-type CtrlCHandler = () => void;
+type CtrlCHandler = () => void | boolean | Promise<void | boolean>;
 type PauseHandler = (resume: boolean) => void;
 
 export class Readline extends Process implements ITerminalAddon {
@@ -45,9 +46,10 @@ export class Readline extends Process implements ITerminalAddon {
   private highWater = false;
   public state: State | undefined;
   private checkHandler: CheckHandler = () => true;
-  private ctrlCHandler: CtrlCHandler = () => {
-    return;
-  };
+  private ctrlCHandler: CtrlCHandler | undefined;
+  private readToken = 0;
+  private spawning = false;
+  private pendingKeys: Input[] = [];
   public terminal: IArcTerminal | undefined;
 
   private pauseHandler: PauseHandler = (resume: boolean) => {
@@ -75,7 +77,7 @@ export class Readline extends Process implements ITerminalAddon {
    */
   public activate(term: Terminal): void {
     this.term = term;
-    this.term.onData(this.readData.bind(this));
+    this.disposables.push(this.term.onData(this.readData.bind(this)));
     this.term.attachCustomKeyEventHandler(this.handleKeyEvent.bind(this));
   }
 
@@ -125,7 +127,7 @@ export class Readline extends Process implements ITerminalAddon {
    *
    * @param fn - The ctrl-c handler.
    */
-  public setCtrlCHandler(fn: CtrlCHandler) {
+  public setCtrlCHandler(fn?: CtrlCHandler) {
     this.ctrlCHandler = fn;
   }
 
@@ -155,12 +157,7 @@ export class Readline extends Process implements ITerminalAddon {
    * @param text - The text to write to the terminal.
    */
   public write(text: string) {
-    if (text === "\n") {
-      text = "\r\n";
-    } else {
-      text = text.replace(/^\n/, "\r\n");
-      text = text.replace(/([^\r])\n/g, "$1\r\n");
-    }
+    text = text.replace(/\r?\n/g, "\r\n");
     const outputLength = text.length;
     this.watermark += outputLength;
     if (this.watermark > this.highWatermark) {
@@ -225,29 +222,64 @@ export class Readline extends Process implements ITerminalAddon {
    * @param prompt The prompt to use.
    * @returns A promise to be called when the input has been read.
    */
-  public read(prompt: string, conceiled = false): Promise<string> {
+  public read(prompt: string, conceiled = false, saveHistory = true): Promise<string> {
     return new Promise(async (resolve, reject) => {
       if (this.term === undefined) {
         reject("addon is not active");
         return;
       }
 
-      this.state?.killSelf();
+      const previous = this.activeRead;
+      const read: ActiveRead = { prompt, resolve, reject, conceiled, saveHistory };
 
-      this.state = await Stack.spawn(
-        State,
-        undefined,
-        this.terminal?.daemon?.userInfo?._id,
-        this.pid,
-        prompt,
-        this.tty(),
-        this.highlighter,
-        this.history,
-        conceiled
-      );
-      this.state?.refresh();
-      this.activeRead = { prompt, resolve, reject, conceiled };
+      this.activeRead = read;
+      previous?.resolve("");
+
+      await this.respawnState(read, reject);
     });
+  }
+
+  private async respawnState(read: ActiveRead, reject?: (e: unknown) => void) {
+    const token = ++this.readToken;
+
+    this.state?.killSelf();
+    this.state = undefined;
+    this.history?.resetCursor();
+    this.spawning = true;
+    this.pendingKeys = [];
+
+    const state = await Stack.spawn(
+      State,
+      undefined,
+      this.terminal?.daemon?.userInfo?._id,
+      this.pid,
+      read.prompt,
+      this.tty(),
+      this.highlighter,
+      read.saveHistory && !read.conceiled ? this.history : undefined,
+      read.conceiled
+    );
+
+    if (token !== this.readToken) {
+      state?.killSelf();
+      return;
+    }
+
+    this.spawning = false;
+
+    if (!state) {
+      this.activeRead = undefined;
+      this.pendingKeys = [];
+      (reject ?? read.reject)("Failed to create the readline state");
+      return;
+    }
+
+    this.state = state;
+    this.state.refresh();
+
+    const queued = this.pendingKeys;
+    this.pendingKeys = [];
+    for (const key of queued) await this.readKey(key);
   }
 
   private handleKeyEvent(event: KeyboardEvent): boolean {
@@ -284,20 +316,20 @@ export class Readline extends Process implements ITerminalAddon {
     });
 
     for (const it of mappedInput) {
-      if (it.inputType === InputType.Text) {
-        this.state?.editInsert(it.data.join(""));
-      } else {
-        await this.readKey(it);
-      }
+      await this.readKey(it);
     }
   }
 
   private async readKey(input: Input) {
-    if (!this.state || !input) return;
+    if (!input) return;
+    if (this.spawning) {
+      this.pendingKeys.push(input);
+      return;
+    }
     if (this.activeRead === undefined) {
       switch (input.inputType) {
         case InputType.CtrlC:
-          this.ctrlCHandler();
+          this.ctrlCHandler?.();
           break;
         case InputType.CtrlL:
           this.write("\x1b[H\x1b[2J");
@@ -305,6 +337,8 @@ export class Readline extends Process implements ITerminalAddon {
       }
       return;
     }
+
+    if (!this.state) return;
 
     switch (input.inputType) {
       case InputType.Text:
@@ -318,30 +352,41 @@ export class Readline extends Process implements ITerminalAddon {
         if (this.checkHandler(this.state.buffer())) {
           this.state.moveCursorToEnd();
           this.term?.write("\r\n");
-          if (!this.activeRead.conceiled) this.history?.append(this.state.buffer());
+          if (!this.activeRead.conceiled && this.activeRead.saveHistory) this.history?.append(this.state.buffer());
           this.activeRead?.resolve(this.state.buffer());
           this.activeRead = undefined;
         } else {
           this.state.editInsert("\n");
         }
         break;
-      case InputType.CtrlC:
+      case InputType.CtrlC: {
+        const read = this.activeRead;
+        const handler = this.ctrlCHandler;
+
         this.state.moveCursorToEnd();
-        this.term?.write("^C\r\n");
-        this.state?.killSelf();
-        this.state = await Stack.spawn(
-          State,
-          undefined,
-          this.terminal?.daemon?.userInfo?._id,
-          this.pid,
-          this.activeRead.prompt,
-          this.tty(),
-          this.highlighter,
-          this.history,
-          this.activeRead.conceiled
-        );
-        this.state?.refresh();
+
+        if (!handler) this.term?.write("^C\r\n");
+
+        let interrupted = false;
+        try {
+          interrupted = (await handler?.()) === true;
+        } catch {
+          // silently error
+        }
+
+        if (this.activeRead !== read) break;
+
+        if (interrupted) {
+          this.activeRead = undefined;
+          this.state?.killSelf();
+          this.state = undefined;
+          this.history?.resetCursor();
+          read.resolve("");
+        } else {
+          await this.respawnState(read);
+        }
         break;
+      }
       case InputType.CtrlS:
         this.pauseHandler(false);
         break;

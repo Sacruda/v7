@@ -35,7 +35,7 @@ export const KernelOpModuleNames = [
   "state",
   "psa",
   "$",
-] as const;
+] as const; 
 export const KernelOpModuleTypes = ["kernel", "kmod", "kproc", "dom"] as const;
 export type KernelOpModuleName = (typeof KernelOpModuleNames)[number];
 export type KernelOpModuleType = (typeof KernelOpModuleTypes)[number];

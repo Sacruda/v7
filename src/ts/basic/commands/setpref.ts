@@ -17,7 +17,7 @@ export class SetprefCommand extends BasicCommand {
     }
 
     const hierarchy = await this.interpreter.replaceVariables(rawHierarchy, false);
-    const value = await this.interpreter.replaceVariables(values[0], true);
+    const value = this.interpreter.replaceRefsWithValues(await this.interpreter.replaceVariables(values[0], true));
 
     Daemon.preferences.update((v) => {
       setJsonHierarchy(v, hierarchy, value);

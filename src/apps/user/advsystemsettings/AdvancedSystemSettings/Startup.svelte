@@ -41,7 +41,7 @@
 </script>
 
 <p>This list decides what runs when you log in. This includes shares you've joined or apps you want to launch automatically.</p>
-<div class="table-wrapper">
+<div class="utility-table-wrapper">
   <table>
     <tbody>
       {#each Object.entries($preferencesBuffer.startup || {}) as [payload, type], i (`${payload}-${type}-${i}`)}

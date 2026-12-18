@@ -135,7 +135,7 @@
       <button class:selected={page === $sortState} onclick={() => ($sortState = page)}>{page.toUpperCase()}</button>
     {/each}
   </div>
-  <div class="table-wrapper listing">
+  <div class="utility-table-wrapper listing">
     <table>
       <thead>
         <tr>

@@ -41,7 +41,7 @@
   });
 </script>
 
-<div class="table-wrapper fs-list">
+<div class="utility-table-wrapper fs-list">
   <table>
     <thead>
       <tr>

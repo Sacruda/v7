@@ -10,7 +10,7 @@
 
 <div class="section members">
   <h1>MEMBERS</h1>
-  <div class="table-wrapper member-list">
+  <div class="utility-table-wrapper member-list">
     <table>
       <thead>
         <tr>

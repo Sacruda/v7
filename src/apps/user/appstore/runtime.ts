@@ -431,9 +431,7 @@ The author hasn't provided a readme file themselves, so this one has been automa
     const path = `T:/Apps/${this.app.id}/${uuid}`;
     const array = await axios.get(url, { responseType: "arraybuffer" });
 
-    try {
-      await Fs.writeFile(path, arrayBufferToBlob(array.data));
-    } catch {}
+    await Fs.writeFile(path, arrayBufferToBlob(array.data));
 
     this.spawnApp("ImageViewer", +Env.get("shell_pid"), path);
   }

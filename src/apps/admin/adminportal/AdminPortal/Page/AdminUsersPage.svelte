@@ -54,7 +54,7 @@
     </div>
   </div>
 {/if}
-<div class="table-wrapper user-list" class:compact>
+<div class="utility-table-wrapper user-list" class:compact>
   <table>
     <thead>
       <tr>

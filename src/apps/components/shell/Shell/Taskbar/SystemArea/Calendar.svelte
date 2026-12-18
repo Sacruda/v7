@@ -11,7 +11,7 @@
   import Header from "./Calendar/Header.svelte";
   import Top from "./Calendar/Top.svelte";
 
-  const { process }: { process: IShellRuntime } = $props();
+  const {  process }: { process: IShellRuntime } = $props();
   const { calendarOpened, userPreferences } = process;
 
   dayjs.extend(weekOfYear);

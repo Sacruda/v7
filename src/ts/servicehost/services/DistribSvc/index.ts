@@ -114,6 +114,8 @@ export class DistributionServiceProcess extends BaseService implements IDistribu
   async loadInstalledStoreItemList(noCache = false) {
     if (this.installedStoreItemCache.length && !noCache) return this.installedStoreItemCache;
 
+    this.initBroadcast?.("Loading installed store items");
+
     try {
       const contents = await Fs.readFile(this.installedStoreItemListPath);
 
@@ -192,6 +194,8 @@ export class DistributionServiceProcess extends BaseService implements IDistribu
 
   async loadInstalledPackageList() {
     if (this.installedPackagesCache.length) return this.installedPackagesCache;
+
+    this.initBroadcast?.("Loading installed packages");
 
     try {
       const contents = await Fs.readFile(this.installedPackagesListPath);

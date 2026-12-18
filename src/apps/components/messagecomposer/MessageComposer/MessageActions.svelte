@@ -11,7 +11,7 @@
 
 <ActionBar onTop>
   {#snippet leftContent()}
-    <ActionButton icon="paperclip" title="Add attachment" disabled={$sending} onclick={() => process.addAttachment()}>
+    <ActionButton icon="paperclip" title="Add attachment" disabled={$sending} onclick={() => process.addAttachments()}>
       Attach...
     </ActionButton>
     <!-- <ActionButton icon="signature" title="Add signature" disabled={$sending} onclick={() => process.addSignature()}>

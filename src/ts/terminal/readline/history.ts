@@ -63,13 +63,14 @@ export class History extends Process {
 
     if (!pref.appPreferences.ArcTerm.history) return undefined;
 
-    this.entries = pref.appPreferences.ArcTerm.history;
+    this.entries = pref.appPreferences.ArcTerm.history.slice(0, this.maxEntries);
   }
 
   public append(text: string) {
     if (!this.terminal) return undefined;
 
     this.resetCursor();
+    if (!text.trim()) return;
     if (!this.entries.includes(text)) {
       this.entries.unshift(text);
     } else {

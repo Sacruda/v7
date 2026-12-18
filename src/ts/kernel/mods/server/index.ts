@@ -14,6 +14,7 @@ import { StoreConnector } from "./connectors/StoreConnector";
 import { TotpConnector } from "./connectors/TotpConnector";
 import { TpaConnector } from "./connectors/TpaConnector";
 import { UserConnector } from "./connectors/UserConnector";
+import { FriendsConnector } from "./connectors/FriendsConnector";
 
 export const VALIDATION_STR = "thisWonderfulArcOSServerIdentifiedByTheseWordsPleaseDontSteal(c)IzKuipers";
 
@@ -30,7 +31,15 @@ export class ServerManagerKernelModule extends KernelModule implements IServerMa
   public previewBranch?: string;
   public servers: ServerOption[] = [];
 
-  private readonly STORE = [UserConnector, TotpConnector, TpaConnector, StoreConnector, ShareConnector, MessagingConnector];
+  private readonly STORE = [
+    UserConnector,
+    TotpConnector,
+    TpaConnector,
+    StoreConnector,
+    ShareConnector,
+    MessagingConnector,
+    FriendsConnector,
+  ];
   private _store: Record<"" | string, IServerConnector[]> = {};
 
   public get ConnectorNames() {
@@ -38,6 +47,7 @@ export class ServerManagerKernelModule extends KernelModule implements IServerMa
   }
 
   public GetConn<T extends IServerConnector>(id: string, token: "" | string = ""): T {
+    Kernel.LogOperation("kmod", "server", "GetConn");
     this._store[token] ??= [];
 
     let instance = this._store[token]?.find((i) => i.name === id) as T;
@@ -170,8 +180,11 @@ export class ServerManagerKernelModule extends KernelModule implements IServerMa
       this.connected = true;
       localStorage.setItem(this.CURRENT_LOCALSTORAGE_KEY, server.url);
 
+      const oldInterceptors = Backend.interceptors;
+
       Backend.defaults.params = server.authCode ? { authcode: server.authCode } : {};
       Backend.defaults.baseURL = server.url;
+      Backend.interceptors = oldInterceptors;
       this._store = {};
 
       if (!server.system) document.title = `Sacruda - ${server.name || new URL(server.url).hostname}`;

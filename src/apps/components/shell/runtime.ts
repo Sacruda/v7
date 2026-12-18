@@ -10,15 +10,17 @@ import { Store } from "$ts/writable";
 import type { AppContextMenu } from "$types/apps";
 import type { AppKeyboardCombinations } from "$types/apps/accelerator";
 import type { AppProcessData } from "$types/apps/app";
+import { LogLevel } from "$types/shared/logging";
 import type { RecursiveDirectoryReadReturn } from "$types/system/fs";
 import { ShellAccelerators } from "./accelerators";
 import { ShellContextMenu } from "./context";
-
-// test
+import { ShellFlyouts } from "./flyouts";
+import type { ShellFlyout } from "./types";
 
 export class ShellRuntime extends AppProcess implements IShellRuntime {
   public startMenuOpened = Store<boolean>(false);
   public actionCenterOpened = Store<boolean>(false);
+  public controlCenterOpened = Store<boolean>(false);
   public workspaceManagerOpened = Store<boolean>(false);
   public calendarOpened = Store<boolean>(false);
   public stackBusy = Store<boolean>(false);
@@ -30,12 +32,13 @@ export class ShellRuntime extends AppProcess implements IShellRuntime {
 
   override contextMenu: AppContextMenu = ShellContextMenu(this);
   override acceleratorStore: AppKeyboardCombinations = ShellAccelerators(this);
+  private readonly SHELL_FLYOUTS: ShellFlyout[] = ShellFlyouts(this);
 
-  get trayHost() {
+  public get trayHost() {
     return Daemon.serviceHost?.getService<ITrayHostService>("TrayHostSvc");
   }
 
-  get arcFind() {
+  public get arcFind() {
     return Daemon.serviceHost?.getService<IArcFindService>("SacrudaSearchSvc");
   }
 
@@ -59,92 +62,68 @@ export class ShellRuntime extends AppProcess implements IShellRuntime {
     SysDispatch.subscribe("window-minimize", () => this.updateFullscreenCount());
     SysDispatch.subscribe("window-unminimize", () => this.updateFullscreenCount());
     SysDispatch.subscribe("tray-icon-dispose", () => this.openedTrayPopup.set(""));
-
     SysDispatch.subscribe("startmenu-refresh", () => {
       this.refreshStartMenu();
     });
   }
 
   async render() {
-    document.body.addEventListener("click", (e) => {
-      const startMenu = document.querySelector("#arcShell div.startmenu");
-      const startButton = document.querySelector("#arcShell button.start-button");
-      const actionCenter = document.querySelector("#arcShell div.actioncenter");
-      const actionCenterButton = document.querySelector("#arcShell button.action-center-button");
-      const workspaceManager = document.querySelector("#arcShell div.virtual-desktops");
-      const workspaceManagerButton = document.querySelector("#arcShell button.workspace-manager-button");
-      const calendarPopup = document.querySelector("#arcShell div.calendar-popup");
-      const calendarButton = document.querySelector("#arcShell button.clock-button");
-      const systemTray = document.querySelector("#arcShell div.tray-icons");
-      const contextMenu = document.querySelector("#contextMenu div.context-menu");
+    await Daemon.WaitForInitComplete(this.app.id);
 
-      const composed = e.composedPath();
+    for (const flyout of this.SHELL_FLYOUTS) {
+      this.registerShellFlyout(flyout);
+    }
 
-      this.startMenuOpened.subscribe((v) => v && Stack.renderer?.focusedPid.set(-1));
-      this.actionCenterOpened.subscribe((v) => v && Stack.renderer?.focusedPid.set(-1));
-      this.openedTrayPopup.subscribe((v) => v && Stack.renderer?.focusedPid.set(-1));
-
-      // Clicked outside the start menu? Then close it
-      if (
-        startMenu &&
-        startButton &&
-        !composed.includes(startMenu) &&
-        !composed.includes(startButton) &&
-        !composed.includes(contextMenu!)
-      )
-        this.startMenuOpened.set(false);
-
-      // Clicked outside the action center? Then close it
-      if (
-        actionCenter &&
-        actionCenterButton &&
-        !composed.includes(actionCenter) &&
-        !composed.includes(actionCenterButton) &&
-        !composed.includes(contextMenu!)
-      )
-        this.actionCenterOpened.set(false);
-
-      // Clicked outside a tray popup? Close it
-      if (systemTray && !composed.includes(systemTray) && !composed.includes(contextMenu!)) this.openedTrayPopup.set("");
-
-      if (
-        workspaceManager &&
-        workspaceManagerButton &&
-        !composed.includes(workspaceManager) &&
-        !composed.includes(workspaceManagerButton) &&
-        !composed.includes(contextMenu!)
-      )
-        this.workspaceManagerOpened.set(false); // Clicked outside the wsman? close it
-
-      if (
-        calendarPopup &&
-        calendarButton &&
-        !composed.includes(calendarButton) &&
-        !composed.includes(calendarPopup) &&
-        !composed.includes(contextMenu!)
-      )
-        this.calendarOpened.set(false); // Clicked outside calendar? close it
-    });
-
-    // Various controlling dispatches
-    this.dispatch.subscribe("open-action-center", () => this.actionCenterOpened.set(true));
-    this.dispatch.subscribe("open-start-menu", () => this.startMenuOpened.set(true));
-    this.dispatch.subscribe("open-workspace-manager", () => this.workspaceManagerOpened.set(true));
-    this.dispatch.subscribe("open-calendar", () => this.calendarOpened.set(true));
-    this.dispatch.subscribe("close-workspace-manager", () => this.workspaceManagerOpened.set(false));
-    this.dispatch.subscribe("close-action-center", () => this.actionCenterOpened.set(false));
-    this.dispatch.subscribe("close-start-menu", () => this.startMenuOpened.set(false));
-    this.dispatch.subscribe("close-calendar", () => this.calendarOpened.set(false));
-
+    Daemon?.checks?.checkReducedMotion();
+    this.assignTrayPopupEvents();
     this.startMenuOpened.subscribe((v) => {
       if (!v) {
         this.arcFind?.searchQuery.set(""); // Remove search query on close
         this.selectedAppGroup.set(""); // Remove selected app group on close
+      } else {
+        Stack.renderer?.focusedPid.set(-1); // Unfocus window on start menu invocation
       }
-      if (v) Stack.renderer?.focusedPid.set(-1); // Unfocus window on start menu invocation
+    });
+  }
+
+  private registerShellFlyout(flyoutInfo: ShellFlyout) {
+    this.Log(`registerShellFlyout: ${flyoutInfo.dispatchId}, ${flyoutInfo.flyoutSelector}, ${flyoutInfo.buttonSelector}`);
+
+    const flyout = document.querySelector(`#arcShell ${flyoutInfo.flyoutSelector}`);
+    const button = document.querySelector(`#arcShell ${flyoutInfo.buttonSelector}`);
+    const contextMenu = document.querySelector("#contextMenu div.context-menu");
+
+    if (!flyout || !button)
+      throw new Error(
+        `ArcShell: ${flyoutInfo.dispatchId}: failed to select flyout- or button element: flyout=${!!flyout} button=${!!button}`
+      );
+
+    document.addEventListener("click", (e: MouseEvent) => {
+      const composed = e.composedPath();
+
+      if (!composed.includes(flyout) && !composed.includes(button) && !composed.includes(contextMenu!)) {
+        flyoutInfo.openedStore.set(false);
+      }
     });
 
-    Daemon?.checks?.checkReducedMotion();
+    this.dispatch.subscribe(`open-${flyoutInfo.dispatchId}`, () => flyoutInfo.openedStore.set(true));
+    this.dispatch.subscribe(`close-${flyoutInfo.dispatchId}`, () => flyoutInfo.openedStore.set(false));
+
+    if (flyoutInfo.unfocusOnOpen) {
+      flyoutInfo.openedStore.subscribe((v) => v && Stack.renderer?.focusedPid.set(-1));
+    }
+  }
+
+  private assignTrayPopupEvents() {
+    document.body.addEventListener("click", (e) => {
+      const systemTray = document.querySelector("#arcShell div.tray-icons");
+      const contextMenu = document.querySelector("#contextMenu div.context-menu");
+      const composed = e.composedPath();
+
+      if ((!systemTray || !composed.includes(systemTray)) && (!contextMenu || !composed.includes(contextMenu!))) {
+        this.openedTrayPopup.set("");
+      }
+    });
   }
 
   async stop() {
@@ -194,8 +173,8 @@ export class ShellRuntime extends AppProcess implements IShellRuntime {
       }
 
       this.StartMenuContents.set(tree);
-    } catch {
-      return;
+    } catch (e) {
+      this.Log(`Start menu refresh failed: ${e}`, LogLevel.warning);
     }
   }
 
@@ -217,7 +196,7 @@ export class ShellRuntime extends AppProcess implements IShellRuntime {
           .filter((proc) => {
             const window = proc.getWindow();
             if (!window) return false;
-            if (proc.app.desktop !== workspace.uuid) return false;
+            if (proc.app.desktop !== workspace.uuid || proc._disposed) return false;
 
             return window.classList.contains("fullscreen") && !window.classList.contains("minimized");
           })

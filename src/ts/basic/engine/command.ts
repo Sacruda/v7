@@ -1,6 +1,7 @@
+import type { IBasicCommand } from "$interfaces/basic/IBasicCommand";
 import { ArcBasicEngine } from ".";
 
-export class BasicCommand {
+export class BasicCommand implements IBasicCommand {
   protected interpreter: ArcBasicEngine;
   static keyword: string;
 

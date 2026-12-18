@@ -1,4 +1,5 @@
 import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
+import type { BooleanStore } from "$types/shared/writable";
 
 // !tpa
 
@@ -15,6 +16,14 @@ export interface StartMenuAction {
   icon: string;
   action: (process: IShellRuntime) => void;
   className?: string;
+}
+
+export interface ShellFlyout {
+  dispatchId: string;
+  flyoutSelector: string;
+  buttonSelector: string;
+  openedStore: BooleanStore;
+  unfocusOnOpen?: boolean;
 }
 
 // !endtpa

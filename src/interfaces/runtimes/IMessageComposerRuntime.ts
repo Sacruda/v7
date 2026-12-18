@@ -16,7 +16,7 @@ export interface IMessageComposerRuntime extends IAppProcess {
   send(): Promise<void>;
   discard(): Promise<boolean | void>;
   sendFailed(): void;
-  addAttachment(): Promise<void>;
+  addAttachments(): Promise<void>;
   filesToAttachments(...files: File[]): Attachment[];
   removeAttachment(uuid: string): void;
   removeRecipient(recipient: string): void;

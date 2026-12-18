@@ -28,7 +28,7 @@
 </script>
 
 {#if process.admin.canAccess(AdminScopes.adminShareListUser)}
-  <div class="table-wrapper share-list shrink" class:centered={loading}>
+  <div class="utility-table-wrapper share-list shrink" class:centered={loading}>
     {#if loading}
       <Spinner height={16} />
     {:else}

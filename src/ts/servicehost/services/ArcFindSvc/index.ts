@@ -30,6 +30,7 @@ export class ArcFindService extends BaseService implements IArcFindService {
   }
 
   async start() {
+    this.initBroadcast?.("Refreshing search index");
     if (Stack.getProcess(+Env.get("arcfind_pid"))) return false;
 
     Env.set("arcfind_pid", this.pid);
@@ -121,6 +122,8 @@ export class ArcFindService extends BaseService implements IArcFindService {
   }
 
   async getFilesystemSearchSupplier(preferences: UserPreferences) {
+    this.initBroadcast?.("Indexing filesystem");
+
     const result: SearchItem[] = [];
     const index =
       preferences.searchOptions.cacheFilesystem && this.fileSystemIndex && this.fileSystemIndex.length
@@ -150,6 +153,8 @@ export class ArcFindService extends BaseService implements IArcFindService {
   }
 
   async getAppSearchSupplier(preferences: UserPreferences) {
+    this.initBroadcast?.("Indexing apps");
+
     const result: SearchItem[] = [];
     const apps = Daemon.appStorage()?.buffer() || [];
 
@@ -204,6 +209,8 @@ export class ArcFindService extends BaseService implements IArcFindService {
   }
 
   getSettingsSearchSupplier() {
+    this.initBroadcast?.("Indexing settings");
+
     const result: SearchItem[] = [];
 
     for (const [id, page] of [...settingsPageStore]) {

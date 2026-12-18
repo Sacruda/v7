@@ -9,7 +9,7 @@
   const { admins } = data;
 </script>
 
-<div class="table-wrapper scope-list">
+<div class="utility-table-wrapper scope-list">
   <table>
     <thead>
       <tr>

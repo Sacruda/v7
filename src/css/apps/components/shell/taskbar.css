@@ -1,9 +1,11 @@
 @import url("./taskbar/openedapps.css");
 @import url("./taskbar/calendar.css");
 @import url("./taskbar/weatherapplet.css");
+@import url("./taskbar/controlcenter.css");
 @import url("./taskbar/trayicons.css");
 @import url("./taskbar/pinnedapps.css");
 @import url("./taskbar/clock.css");
+@import url("./taskbar/statusarea.css");
 
 div.shell div.taskbar {
   display: flex;
@@ -49,7 +51,8 @@ div.shell.docked div.taskbar {
   height: 51px;
 }
 
-#arcShell div.shell div.taskbar > button {
+#arcShell div.shell div.taskbar > button,
+#arcShell div.shell div.taskbar button.menu-trigger {
   height: 40px;
   width: 40px;
   min-width: 40px;
@@ -65,11 +68,13 @@ div.shell.docked div.taskbar {
   outline-offset: -1px;
 }
 
-#arcShell div.shell div.taskbar > button:hover {
+#arcShell div.shell div.taskbar > button:hover,
+#arcShell div.shell div.taskbar button.menu-trigger:hover {
   background-color: var(--button-glass-hover-bg);
 }
 
-#arcShell div.shell div.taskbar > button:active {
+#arcShell div.shell div.taskbar > button:active,
+#arcShell div.shell div.taskbar button.menu-trigger:active {
   background-color: var(--button-glass-active-bg);
 }
 
@@ -82,7 +87,6 @@ div.shell div.taskbar button.action-center-button span {
 }
 
 div.shell div.taskbar button.clock-button,
-div.shell div.taskbar div.status-area,
 div.shell div.taskbar div.tray-icons {
   background-color: var(--shell-component-bg);
   height: 40px;
@@ -92,13 +96,6 @@ div.shell div.taskbar div.tray-icons {
   border-radius: 10px;
   outline: var(--shell-component-outline) 1px solid;
   outline-offset: -1px;
-}
-
-div.shell div.taskbar div.status-area {
-  gap: 10px;
-  padding: 0 10px;
-  min-width: 40px;
-  justify-content: center;
 }
 
 div.shell div.taskbar div.tray-icons div.icon,
@@ -113,19 +110,15 @@ div.shell div.taskbar div.stack-busy span.lucide:not(.busy) {
   opacity: 0.5;
 }
 
-div.shell div.taskbar div.status-area span.lucide {
-  font-size: 18px;
-}
-
 div.shell div.taskbar > *:not(.opened-apps) {
   min-width: fit-content;
 }
 
-div.shell div.shell div.taskbar button.menu-trigger.active {
+div.shell div.taskbar button.menu-trigger.active {
   background-color: var(--accent-textual) !important;
 }
 
-div.shell div.shell div.taskbar button.menu-trigger.active span {
+div.shell div.taskbar button.menu-trigger.active span {
   color: var(--accent-textual-fg) !important;
 }
 

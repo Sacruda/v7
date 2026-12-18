@@ -24,7 +24,7 @@
 <p>
   Below is a list of Global Dispatch clients currently connected to your account. You can disconnect one by clicking the button.
 </p>
-<div class="table-wrapper">
+<div class="utility-table-wrapper">
   {#if !loading}
     <table>
       <thead>
@@ -42,7 +42,7 @@
           <tr title={client.socketId}>
             <td class="ip">
               {client.ip}
-              {#if client.socketId === Daemon?.globalDispatch?.client?.id}(you){/if}
+              {#if client.socketId === Daemon?.globalDispatch?.socketId}(you){/if}
             </td>
             <td class="authorized">{client.authorized ? "Yes" : "No"}</td>
             <td class="action">
@@ -51,7 +51,7 @@
                 onclick={() => disconnectClient(client.socketId)}
                 aria-label="Kick client"
                 title="Kick client"
-                disabled={client.socketId === Daemon.globalDispatch?.client?.id}
+                disabled={client.socketId === Daemon.globalDispatch?.socketId}
               ></button>
             </td>
           </tr>

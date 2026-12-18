@@ -1,10 +1,9 @@
 <script lang="ts">
-  import type { IShellRuntime } from "$interfaces/runtimes/IShellRuntime";
   import type { IArcFindService } from "$interfaces/services/IArcFindService";
   import Spinner from "$lib/Spinner.svelte";
   import SearchResult from "./SearchResults/SearchResult.svelte";
 
-  const { process, service }: { process: IShellRuntime; service: IArcFindService } = $props();
+  const { service }: { service: IArcFindService } = $props();
   const { searching, searchResults } = service;
 </script>
 
@@ -14,6 +13,6 @@
   <p class="no-results">Couldn't find anything</p>
 {:else}
   {#each $searchResults ?? [] as result, i (`${result.refIndex}-${result.score}-${result.matches}-${i}`)}
-    <SearchResult {result} {i} {process} />
+    <SearchResult {result} {i} {service} />
   {/each}
 {/if}

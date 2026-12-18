@@ -101,13 +101,8 @@ export class AppInstallerRuntime extends AppProcess implements IAppInstallerRunt
     if (!this.isLibrary) {
       const gli = await Daemon?.helpers?.GlobalLoadIndicator("Rolling back changes...", this.pid);
 
-      try {
-        await Fs.deleteItem(this.metadata!.installLocation);
-        await Daemon?.appreg?.uninstallPackageWithStatus(this.metadata!.appId, false);
-      } catch {
-        // Silently error
-      }
-
+      await Fs.deleteItem(this.metadata!.installLocation);
+      await Daemon?.appreg?.uninstallPackageWithStatus(this.metadata!.appId, false);
       await gli?.stop();
     }
 

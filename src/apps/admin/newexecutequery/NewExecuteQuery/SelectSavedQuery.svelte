@@ -6,7 +6,7 @@
   let { savedQueryList } = process;
 </script>
 
-<div class="table-wrapper">
+<div class="utility-table-wrapper">
   <table>
     <thead>
       <tr>

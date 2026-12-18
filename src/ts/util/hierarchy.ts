@@ -31,6 +31,8 @@ export function setJsonHierarchy<T = any>(object: Object, hierarchy: string, val
   const parts = hierarchy.split(".");
   const lastIndex = parts.length - 1;
 
+  if (parts.some((part) => part === "__proto__" || part === "constructor" || part === "prototype")) return null;
+
   let currentObj: Record<string, any> = object;
 
   for (let i = 0; i < lastIndex; i++) {

@@ -16,15 +16,15 @@ export class ShareManager extends BaseService implements IShareManager {
     return this.GetConnector<IShareConnector>("ShareConnector");
   }
 
-  constructor(pid: number, parentPid: number, name: string, host: IServiceHost) {
-    super(pid, parentPid, name, host);
+  constructor(pid: number, parentPid: number, name: string, host: IServiceHost, initBroadcast?: (msg: string) => void) {
+    super(pid, parentPid, name, host, initBroadcast);
 
     this.setSource(__SOURCE__);
   }
 
   protected async start(): Promise<any> {
     this.initBroadcast?.("Mounting your shares");
-    this.mountOwnedShares();
+    await this.mountOwnedShares(true);
   }
 
   async stop() {
@@ -37,10 +37,13 @@ export class ShareManager extends BaseService implements IShareManager {
     return (await this.ShareConnector.OwnedGet()).result ?? [];
   }
 
-  async mountOwnedShares() {
+  async mountOwnedShares(broadcast = false) {
     const shares = await this.getOwnedShares();
 
     for (const share of shares) {
+      if (broadcast) {
+        this.initBroadcast?.(`Mounting ${share.shareName}...`);
+      }
       await this.mountShareById(share._id);
     }
   }

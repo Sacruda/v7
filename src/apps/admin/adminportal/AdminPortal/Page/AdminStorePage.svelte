@@ -45,7 +45,7 @@
     {/each}
   </div>
 </div>
-<div class="table-wrapper item-list">
+<div class="utility-table-wrapper item-list">
   <table>
     <thead>
       <tr>

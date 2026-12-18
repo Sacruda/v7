@@ -6,6 +6,7 @@ const WHITELIST = [
   "$types/",
   "$interfaces/",
   "./",
+  ".",
   "svelte",
   "../interfaces",
   "../types",

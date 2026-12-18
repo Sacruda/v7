@@ -82,6 +82,7 @@ export interface IUserDaemon extends IProcess {
   updateGlobalDispatch(): void;
   GetConnector<T extends IServerConnector>(name: string): T;
   startUserDaemon(startOptions: UserDaemonStartOptions, broadcast: (m: string) => void): Promise<ICommandResult<IUserDaemon>>;
+  WaitForInitComplete(whatsWaiting?: string): Promise<void>;
 }
 
 export interface IUserContext {

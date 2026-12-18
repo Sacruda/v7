@@ -177,6 +177,7 @@ export interface PublicUserInfo {
   profilePicture: string;
   admin: boolean;
   dispatchClients: number;
+  userId: string;
 }
 
 export interface CategorizedDiskUsage {

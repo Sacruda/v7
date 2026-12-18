@@ -1,5 +1,5 @@
 import { __Console__ } from "$ts/console";
-import { Env } from "$ts/env";
+import { Env, Kernel } from "$ts/env";
 import { ArcMode } from "$ts/metadata/mode";
 import { UUID } from "$ts/util/uuid";
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from "axios";
@@ -22,6 +22,11 @@ Backend.interceptors.request.use(
     return false;
   }
 );
+
+Backend.interceptors.response.use((config) => {
+  Kernel.LogOperation("dom", "server", config.config?.responseType ?? "axios_call");
+  return config;
+});
 
 export async function createAxiosOverlay() {
   if (!import.meta.env.DEV && ArcMode() !== "development" && !import.meta.env.DW_PREVIEW_DEP_BRANCH) return;

@@ -1,4 +1,3 @@
-import { Sleep } from "$ts/sleep";
 import { BasicCommand } from "../engine/command";
 import { REGEXES } from "../engine/regex";
 
@@ -23,7 +22,7 @@ export class WhileCommand extends BasicCommand {
     };
 
     while (await evaluate()) {
-      await Sleep(this.interpreter.slowdown);
+      await this.interpreter.throttle();
       if (this.interpreter.HALT) return;
 
       if (isInline) {

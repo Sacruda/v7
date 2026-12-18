@@ -43,6 +43,7 @@ export const BuiltinAppImportPathAbsolutes = import.meta.glob([
   "$apps/components/masteroptions/MasterOptions",
   "$apps/components/sendbetafeedback/SendBetaFeedbackApp",
   "$apps/components/genericobjectviewer/GenericObjectViewerApp",
+  "$apps/components/friendstesttoolapp/FriendsTestToolApp",
   "$apps/user/advsystemsettings/AdvSystemSettings",
   "$apps/user/appstore/AppStore",
   "$apps/user/arcterm/ArcTerm",

@@ -303,7 +303,7 @@ export class NewExecuteQueryRuntime extends AppProcess implements INewExecuteQue
       title: "Choose where to save this query",
       icon: this.app.data.metadata.icon,
       extensions: [".esq.json"],
-      startDir: "A:/",
+      startDir: "A:/NewQueries",
       saveName: `query_${this.selectedCollection()}_${Date.now()}`,
       isSave: true,
     });
@@ -386,7 +386,7 @@ export class NewExecuteQueryRuntime extends AppProcess implements INewExecuteQue
   }
 
   IsIncomplete(where: DbQueryWhere) {
-    return !where.columnName || !where.mode || !!(where.relational && !where.valueFromColumn?.columnName);
+    return where && (!where.columnName || !where.mode || !!(where.relational && !where.valueFromColumn?.columnName));
   }
 
   CopyMongoQuery(): void {

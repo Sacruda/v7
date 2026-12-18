@@ -15,13 +15,18 @@
   let searchResults = $state<WeatherSearchResult[]>([]);
   let hasSearched = $state(false);
 
+  /**
+   * TODO: move this to WeatherHelper
+   */
   async function search() {
     working = true;
     hasSearched = true;
     try {
-      const response = await axios.get(`https://geocoding-api.open-meteo.com/v1/search?name=${searchInput}`);
+      const response = await axios.get<WeatherSearchResponse>(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${searchInput}`
+      );
 
-      searchResults = (response.data as WeatherSearchResponse).results || [];
+      searchResults = response.data.results || [];
     } catch {
       MessageBox(
         {

@@ -1,26 +1,37 @@
+import type { IBasicCommand, IBasicCommandConstructor } from "$interfaces/basic/IBasicCommand";
+import type { Constructs } from "$interfaces/common";
+import type { IArcBasicEngine } from "$interfaces/IArcBasicEngine";
 import { Log } from "$ts/logging";
 import { Sleep } from "$ts/sleep";
-import { tryParseInt } from "$ts/util";
 import { getItemNameFromPath } from "$ts/util/fs";
 import { getJsonHierarchy, setJsonHierarchy } from "$ts/util/hierarchy";
-import { tryJsonParse, tryJsonStringify } from "$ts/util/json";
+import { isInsideJsonString, tryJsonParse, tryJsonStringify } from "$ts/util/json";
+import { UUID } from "$ts/util/uuid";
 import { LogLevel } from "$types/shared/logging";
 import type { BasicLang } from "$types/system/basic";
-import { BasicCommand } from "./command";
-import { REGEXES } from "./regex";
+import { splitArgsRaw } from "./args";
+import { REGEXES, VARGET_FULL, VARGET_STICKY } from "./regex";
 
-export class ArcBasicEngine {
+export class ArcBasicEngine implements IArcBasicEngine {
+  private readonly YIELD_BUDGET_MS = 12;
   public source: string[];
+  private lowerSource: string[];
+  private endlingCache = new Map<string, number>();
+  private commandIndex = new Map<string, IBasicCommandConstructor>();
+  private spacedCommands: IBasicCommandConstructor[] = [];
+  private lastYield = 0;
   public programCounter = 0;
   public jumped = false;
   private variables: Record<string, () => Promise<any>> = {};
   private arrays: Record<string, Array<any>> = {};
+  private refs = new Map<string, object>();
+  private refIds = new WeakMap<object, string>();
   private stdin: BasicLang.StdinCallback = () => "";
   private stdout: BasicLang.StdoutCallback = () => {};
   private stderr: BasicLang.StdoutCallback = () => {};
   private subroutines: Record<string, BasicLang.SubRoutine> = {};
   private functions: Record<string, BasicLang.Fn> = {};
-  private commands: (typeof BasicCommand)[] = [];
+  private commands: Constructs<IBasicCommand>[] = [];
   private DEBUG = false;
   private filename: string = "<anonymous>";
   private stackFrames: BasicLang.BasicStackFrame[] = [];
@@ -37,6 +48,7 @@ export class ArcBasicEngine {
     this.Log(`Constructing v${config.version}`);
 
     this.source = source.split("\n").map((s) => s.replaceAll(/[\t\r]/g, "").trim());
+    this.lowerSource = this.source.map((s) => s.toLowerCase());
     this.stdin = config.stdin;
     this.stdout = config.stdout;
     this.stderr = config.stderr;
@@ -48,6 +60,39 @@ export class ArcBasicEngine {
     if (config.functions) this.functions = { ...config.functions };
     if (config.commands) this.commands = [...config.commands];
     if (config.slowdown) this.slowdown = config.slowdown;
+
+    this.indexCommands();
+    this.lastYield = performance.now();
+  }
+
+  private indexCommands() {
+    for (const command of this.commands as IBasicCommandConstructor[]) {
+      const keyword = command.keyword.toLowerCase();
+
+      if (/\s/.test(keyword)) this.spacedCommands.push(command);
+      else if (!this.commandIndex.has(keyword)) this.commandIndex.set(keyword, command);
+    }
+  }
+
+  private findCommand(line: string, firstWord: string): IBasicCommandConstructor | undefined {
+    const indexed = this.commandIndex.get(firstWord);
+    if (indexed || !this.spacedCommands.length) return indexed;
+
+    const lower = line.toLowerCase();
+    return this.spacedCommands.find((c) => {
+      const keyword = c.keyword.toLowerCase();
+      return lower.startsWith(`${keyword} `) || lower === keyword;
+    });
+  }
+
+  async throttle() {
+    if (this.slowdown > 0) return void (await Sleep(this.slowdown));
+
+    const now = performance.now();
+    if (now - this.lastYield < this.YIELD_BUDGET_MS) return;
+
+    await Sleep(0);
+    this.lastYield = performance.now();
   }
 
   //#region UTILS
@@ -62,9 +107,9 @@ export class ArcBasicEngine {
     this.sendToStderr(`*** DEBUG::${this.programCounter} *** ${message}\n`);
   }
 
-  async getFromStdin(prompt = ""): Promise<string> {
+  async getFromStdin(prompt = "", conceiled = false): Promise<string> {
     this.Debug(`getFromStdin`);
-    return await this.stdin(prompt);
+    return await this.stdin(prompt, conceiled);
   }
 
   async sendToStdout(message: string) {
@@ -92,23 +137,28 @@ export class ArcBasicEngine {
     }
   }
 
-  async parseLine(line: string) {
+  async parseLine(line: string): Promise<void> {
     this.Debug(`parseLine: >>${line}<<`);
 
-    await Sleep(this.slowdown);
+    await this.throttle();
 
     if (this.HALT) return;
 
     line = line.trim();
     if (!line || line.startsWith("#")) return; // empty line or comment
 
-    const lower = line.toLowerCase();
-    const command = this.commands.find(
-      (c) => lower.startsWith(`${c.keyword.toLowerCase()} `) || lower === c.keyword.toLowerCase()
-    );
+    const spaceIdx = line.indexOf(" ");
+    const firstWord = (spaceIdx < 0 ? line : line.slice(0, spaceIdx)).toLowerCase();
+    const command = this.findCommand(line, firstWord);
 
     if (!command) {
-      if (lower.startsWith("end")) return;
+      if (firstWord.startsWith("end")) return;
+
+      if (line.match(REGEXES.FUNCTION)) {
+        await this.replaceVariables(line, true, false);
+        return;
+      }
+
       return this.error(`unknown command ${line.split(" ")[0].toUpperCase()}`, true);
     }
 
@@ -122,15 +172,34 @@ export class ArcBasicEngine {
   //#endregion
   //#region VARIABLES
 
-  async getVariable(key: string): Promise<string> {
+  async getVariable(key: string): Promise<any> {
     this.Debug(`getVariable >>${key}<<`);
 
-    if (!this.variables[key.toLowerCase()]) {
+    const keyLower = key.toLowerCase();
+
+    if (!this.variables[keyLower]) {
       this.error(`No such variable ${key}`, true, `$${key}`);
       return "";
     }
 
-    return await this.variables[key.toLowerCase()]?.();
+    const value = await this.variables[keyLower]?.();
+    const refId = this.parseRef(value);
+    if (refId) return this.getRefValue(refId);
+
+    return value;
+  }
+
+  async getVariableRaw(key: string): Promise<string> {
+    this.Debug(`getVariableRaw >>${key}<<`);
+
+    const keyLower = key.toLowerCase();
+
+    if (!this.variables[keyLower]) {
+      this.error(`No such variable ${key}`, true, `$${key}`);
+      return "";
+    }
+
+    return await this.variables[keyLower]?.();
   }
 
   async setVariable(key: string, rawValue: string) {
@@ -142,45 +211,169 @@ export class ArcBasicEngine {
     }
 
     const keyLower = key.toLowerCase();
-    const value = tryJsonParse(await this.replaceVariables(rawValue));
+    const value = this.resolveAssigned(await this.replaceVariables(rawValue, true, true));
 
-    if (rawValue.toLowerCase() === "@arr" || Array.isArray(value))
+    if (rawValue.toLowerCase() === "@arr" || Array.isArray(value)) {
+      if (this.variables[keyLower]) {
+        this.error(`A variable with this name already exists.`, true, key);
+        return;
+      }
+
       return this.createArray(key, Array.isArray(value) ? value : []);
+    }
 
     if (this.arrays[keyLower]) {
       this.error(`An array with this name already exists.`, true, key);
       return;
     }
 
-    this.variables[key.toLowerCase()] = async () => value;
+    if (this.isRefable(value)) {
+      const ref = this.createRef(value);
+      this.variables[keyLower] = async () => `<&${ref}>`;
+      return;
+    }
+
+    this.variables[keyLower] = async () => value;
   }
 
-  async replaceVariables(input: string, runFunctions = true): Promise<string> {
+  async replaceVariables(input: string, runFunctions = true, assigning = false): Promise<string> {
     this.Debug(`replaceVariables >>${input}<< runFunctions=${runFunctions}`);
 
     if (!input || typeof input !== "string") return input;
-    const getters = [...input.matchAll(REGEXES.VARGET)];
+    if (!input.includes("$") && !input.includes("(")) return input;
 
-    for (const getter of getters) {
-      const { name, idx, hierarchy } = getter.groups ?? {};
-      if (!name) continue;
+    if (runFunctions && /^"(.+)"$/.test(input) && input.search(REGEXES.FUNCTION) !== -1) input = input.slice(1, -1);
 
-      let original = `$${name}`;
-      let value: string;
+    const result = await this.evaluate(input, { runFunctions, assigning, argument: false });
 
-      if (idx !== undefined) original += `[${idx}]`;
-      else if (hierarchy) original += `{${hierarchy}}`;
+    return result;
+  }
 
-      if (idx !== undefined) value = await this.getFromArray(name, idx);
-      else if (hierarchy) value = await this.getFromObject(name, hierarchy);
-      else value = await this.getVariable(name);
+  private async evaluate(
+    source: string,
+    mode: { runFunctions: boolean; assigning: boolean; argument: boolean }
+  ): Promise<string> {
+    const { runFunctions, assigning, argument } = mode;
+    const asJson = assigning && /^\s*[\[{]/.test(source);
+    const copiesWhole = assigning && VARGET_FULL.test(source.trim());
+    const escapeInStrings = asJson || argument;
 
-      input = input.replace(original, value);
+    let out = "";
+    let literalStart = 0;
+    let i = 0;
+
+    while (i < source.length) {
+      const c = source[i];
+
+      if (c === "$") {
+        VARGET_STICKY.lastIndex = i;
+        const getter = VARGET_STICKY.exec(source);
+
+        if (getter?.groups?.name) {
+          const value = await this.readGetter(getter);
+          let text = this.getterText(value);
+
+          if (typeof value === "string" && !this.parseRef(value)) {
+            if (escapeInStrings) {
+              const json = JSON.stringify(value);
+              text = isInsideJsonString(source, i) ? json.slice(1, -1) : asJson ? json : text;
+            } else if (copiesWhole) {
+              text = JSON.stringify(value);
+            }
+          }
+
+          out += source.slice(literalStart, i) + text;
+          i += getter[0].length;
+          literalStart = i;
+          continue;
+        }
+      } else if (runFunctions && /[A-Za-z]/.test(c) && (i === 0 || !/\w/.test(source[i - 1]))) {
+        const call = this.matchCall(source, i);
+
+        if (call && call.name.toLowerCase() in this.functions) {
+          out += source.slice(literalStart, i) + (await this.callFunction(call.name, call.args));
+          i = call.end;
+          literalStart = i;
+          continue;
+        }
+      }
+
+      i++;
     }
 
-    if (runFunctions) input = await this.runFunctions(input);
+    return out + source.slice(literalStart);
+  }
 
-    return input;
+  private async readGetter(getter: RegExpExecArray | RegExpMatchArray): Promise<any> {
+    const { name, idx, hierarchy } = getter.groups ?? {};
+
+    if (idx !== undefined) return this.refify(await this.getFromArray(name, idx));
+    if (hierarchy) return await this.getFromObject(name, hierarchy);
+    if (!this.variables[name.toLowerCase()] && this.arrays[name.toLowerCase()]) return this.arrays[name.toLowerCase()];
+
+    return await this.getVariableRaw(name);
+  }
+
+  private getterText(value: any): string {
+    return typeof value === "object" && value !== null ? tryJsonStringify(value, 0) : `${value}`;
+  }
+
+  private matchCall(source: string, start: number): { name: string; args: string; end: number } | undefined {
+    let nameEnd = start;
+    while (nameEnd < source.length && /[A-Za-z]/.test(source[nameEnd])) nameEnd++;
+
+    if (source[nameEnd] !== "(") return undefined;
+
+    let depth = 0;
+    let inString = false;
+
+    for (let k = nameEnd; k < source.length; k++) {
+      const c = source[k];
+
+      if (inString) {
+        if (c === "\\") k++;
+        else if (c === '"') inString = false;
+      } else if (c === '"') inString = true;
+      else if (c === "(") depth++;
+      else if (c === ")" && --depth === 0) {
+        return { name: source.slice(start, nameEnd), args: source.slice(nameEnd + 1, k), end: k + 1 };
+      }
+    }
+
+    return undefined;
+  }
+
+  private async callFunction(name: string, rawArgs: string): Promise<string> {
+    const func = this.functions[name.toLowerCase()];
+    const segments = splitArgsRaw(rawArgs);
+    const texts: string[] = [];
+    const values: any[] = [];
+
+    for (const segment of segments) {
+      const lone = segment.trim().match(VARGET_FULL);
+
+      if (lone?.groups?.name) {
+        const value = await this.readGetter(lone);
+
+        values.push(value);
+        texts.push(this.getterText(value));
+        continue;
+      }
+
+      const text = await this.evaluate(segment, { runFunctions: true, assigning: false, argument: true });
+
+      values.push(tryJsonParse(text.trim()));
+      texts.push(text);
+    }
+
+    const joined = texts.join(",");
+    const loneString = segments.length === 1 && typeof values[0] === "string" && VARGET_FULL.test(rawArgs.trim());
+    const fullVal = loneString ? values[0] : tryJsonParse(joined);
+    const args = joined.trim() ? values : [];
+
+    const result = await func(fullVal, this, this.translateRefs(args));
+
+    return result === undefined ? "" : typeof result !== "string" ? tryJsonStringify(result, 0) : result;
   }
 
   //#endregion
@@ -202,7 +395,7 @@ export class ArcBasicEngine {
       return undefined;
     }
 
-    const value = await this.replaceVariables(rawValue);
+    const value = this.resolveAssigned(await this.replaceVariables(rawValue, true, true));
     const idx = await this.replaceVariables(rawIdx);
     const lowerIdx = idx?.toLowerCase?.() ?? "";
 
@@ -211,13 +404,18 @@ export class ArcBasicEngine {
       return undefined;
     }
 
+    const array = this.arrays[keyLower];
+
     if (lowerIdx === "+") {
-      this.arrays[keyLower].push(value);
-    } else if (rawValue.toLowerCase() === "@del") {
-      this.arrays[keyLower].splice(+lowerIdx, 1);
-    } else {
-      this.arrays[keyLower][+lowerIdx] = value;
+      array.push(value);
+      return;
     }
+
+    let position = +lowerIdx;
+    if (position < 0) position += array.length;
+
+    if (rawValue.toLowerCase() === "@del") array.splice(position, 1);
+    else array[position] = value;
   }
 
   async getFromArray(key: string, rawIdx: string) {
@@ -254,28 +452,153 @@ export class ArcBasicEngine {
   //#endregion
   //#region OBJECTS
 
-  async assignToObject(key: string, rawHierarchy: string, rawValue: string) {
-    const variable = tryJsonParse((await this.getVariable(key)) ?? "");
+  private readonly UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-    if (typeof variable !== "object") return this.error(`Variable not found or not an object`, true, `${key}{`);
+  private hasUnsafeKey(hierarchy: string): boolean {
+    return `${hierarchy}`.split(".").some((part) => this.UNSAFE_KEYS.has(part));
+  }
+
+  private async getObjectVariable(key: string): Promise<Record<string, any> | undefined> {
+    let variable = await this.getVariable(key);
+    if (typeof variable === "string") variable = tryJsonParse(variable);
+
+    return typeof variable === "object" && variable !== null ? variable : undefined;
+  }
+
+  async assignToObject(key: string, rawHierarchy: string, rawValue: string) {
+    const variable = await this.getObjectVariable(key);
+
+    if (!variable) return this.error(`Variable not found or not an object`, true, `${key}{`);
 
     const isDelete = rawValue.toLowerCase() === "@del";
     const hierarchy = await this.replaceVariables(rawHierarchy, true);
-    const value = isDelete ? undefined : await this.replaceVariables(rawValue, true);
 
-    setJsonHierarchy(variable, hierarchy, tryParseInt(tryJsonParse(value)));
+    if (this.hasUnsafeKey(hierarchy)) return this.error(`Invalid hierarchy`, true, `${key}{`);
 
-    await this.setVariable(key, tryJsonStringify(variable, 0));
+    const resolved = isDelete ? undefined : this.resolveAssigned(await this.replaceVariables(rawValue, true, true));
+
+    setJsonHierarchy(variable, hierarchy, resolved);
+
+    if (!this.parseRef(await this.getVariableRaw(key))) {
+      const ref = this.createRef(variable);
+      this.variables[key.toLowerCase()] = async () => `<&${ref}>`;
+    }
   }
 
   async getFromObject(key: string, rawHierarchy: string) {
-    const variable = tryJsonParse((await this.getVariable(key)) ?? "");
-    if (typeof variable !== "object") return this.error(`Variable not found or not an object`, true, `$${key}{${rawHierarchy}}`);
+    const variable = await this.getObjectVariable(key);
+
+    if (!variable) return this.error(`Variable not found or not an object`, true, `$${key}{${rawHierarchy}}`);
 
     const hierarchy = await this.replaceVariables(rawHierarchy, true);
-    const value = getJsonHierarchy(variable, hierarchy);
 
-    return typeof value === "object" ? tryJsonStringify(value, 0) : value;
+    if (this.hasUnsafeKey(hierarchy)) return this.error(`Invalid hierarchy`, true, `$${key}{${rawHierarchy}}`);
+
+    return this.refify(getJsonHierarchy(variable, hierarchy));
+  }
+
+  //#endregion
+  //#region REFS
+
+  public isRefable(value: unknown): value is object {
+    return (typeof value === "object" && value !== null) || typeof value === "function";
+  }
+
+  public refify<T>(value: T): T | string {
+    return this.isRefable(value) ? `<&${this.createRef(value)}>` : value;
+  }
+
+  public createRef(value: object): string {
+    const existing = this.refIds.get(value);
+    if (existing && this.refs.has(existing)) return existing;
+
+    const uuid = UUID();
+    this.Debug(`createRef >>${uuid}<<`);
+    this.refs.set(uuid, value);
+    this.refIds.set(value, uuid);
+
+    return uuid;
+  }
+
+  public freeRefValue(id: string) {
+    this.Debug(`freeRefValue >>${id}<<`);
+
+    const value = this.refs.get(id);
+    if (value) this.refIds.delete(value);
+
+    this.refs.delete(id);
+  }
+
+  public getRefValue(id: string): object | undefined {
+    this.Debug(`getRefValue >>${id}<<`);
+
+    if (!this.refs.has(id)) {
+      void this.error(`Invalid ref`, true, `<&${id}>`);
+      return undefined;
+    }
+
+    return this.refs.get(id);
+  }
+
+  public parseRef(input: unknown): string | undefined {
+    if (typeof input !== "string") return undefined;
+
+    return input.match(REGEXES.REFFULL)?.groups?.id;
+  }
+
+  public getRefValueFromCode(input: unknown): object | undefined {
+    this.Debug(`getRefValueFromCode >>${input}<<`);
+
+    const id = this.parseRef(input);
+
+    return id ? this.getRefValue(id) : undefined;
+  }
+
+  public replaceRefsWithValues(input: string): string {
+    this.Debug(`replaceRefsWithValues >>${input}<<`);
+
+    if (typeof input !== "string") return input;
+
+    return input.replace(REGEXES.REF, (placeholder, ...rest) => {
+      const ref = this.refs.get(rest.at(-1)?.id);
+
+      if (ref === undefined) return placeholder;
+
+      try {
+        return JSON.stringify(ref) ?? placeholder;
+      } catch {
+        return placeholder;
+      }
+    });
+  }
+
+  public getRefIds(input: string): string[] {
+    this.Debug(`getRefIds >>${input}<<`);
+
+    return [...`${input}`.matchAll(REGEXES.REF)].map((m) => m.groups?.id).filter((id): id is string => !!id);
+  }
+
+  public translateRefs(args: any[]): any[] {
+    this.Debug(`translateRefs for ${args?.length}`);
+
+    return args.map((arg) => {
+      const id = this.parseRef(arg);
+      if (id) return this.getRefValue(id);
+
+      return typeof arg === "string" && arg.includes("<&") ? this.replaceRefsWithValues(arg) : arg;
+    });
+  }
+
+  private resolveAssigned(replaced: any): any {
+    if (typeof replaced !== "string") return replaced;
+
+    const id = this.parseRef(replaced);
+    if (id) return this.getRefValue(id);
+
+    const value = tryJsonParse(replaced);
+    if (typeof value !== "string" || !this.getRefIds(value).length) return value;
+
+    return tryJsonParse(this.replaceRefsWithValues(value));
   }
 
   //#endregion
@@ -317,50 +640,10 @@ export class ArcBasicEngine {
   //#endregion
   //#region PARSING
 
-  async runFunctions(input: string) {
-    this.Debug(`runFunctions >>${input}<<`);
-
-    if (!input) return input;
-
-    if (![...input.matchAll(REGEXES.FUNCTION)].length) return input;
-    if (input.match(/^"(.+)"$/)) input = input.replace(/^"(.+)"$/, "$1");
-
-    input = await this.resolveFunctions(input);
-
-    this.Debug(`runFunctions RESULT >>${input}<<`);
-
-    return input;
-  }
-
-  private async resolveFunctions(input: string): Promise<string> {
-    const matches = [...input.matchAll(REGEXES.FUNCTION)];
-
-    for (const match of matches) {
-      const { name, val } = match?.groups ?? {};
-
-      if (!name) continue;
-
-      const func = this.functions[name.toLowerCase()];
-      const resolvedVal = await this.resolveFunctions(val);
-
-      if (!func) {
-        if (resolvedVal !== val) input = input.replace(`${name}(${val})`, () => `${name}(${resolvedVal})`);
-        continue;
-      }
-
-      const newVal = await func(await this.replaceVariables(tryJsonParse(resolvedVal)), this);
-      const replacement = typeof newVal !== "string" ? tryJsonStringify(newVal, 0) : newVal;
-
-      input = input.replace(`${name}(${val})`, () => replacement);
-    }
-
-    return input;
-  }
-
   async getStrings(input: string, replaceVars = false): Promise<string[]> {
     this.Debug(`getStrings >>${input}<< replaceVars=${replaceVars}`);
 
-    const strings = [...input.matchAll(REGEXES.STRING)].map((s) => s.groups?.str || "");
+    const strings = [...input.matchAll(REGEXES.STRING)].map((s) => (s.groups?.str || "").replaceAll('\\"', '"'));
 
     if (!strings.length) strings.push(input);
 
@@ -369,28 +652,61 @@ export class ArcBasicEngine {
     return await Promise.all(strings.map((s) => this.replaceVariables(s)));
   }
 
+  private splitExpression(input: string): { left: string; mode: string; right: string } | undefined {
+    const operator = /^ (EQ|NEQ|GTE|LTE|GT|LT) /i;
+    let inQuote = false;
+
+    for (let i = 0; i < input.length; i++) {
+      if (input[i] === '"') inQuote = !inQuote;
+      if (inQuote || input[i] !== " " || i === 0) continue;
+
+      const found = input.slice(i).match(operator);
+      if (!found) continue;
+
+      const right = input.slice(i + found[0].length);
+      if (!right) continue;
+
+      return { left: input.slice(0, i), mode: found[1], right };
+    }
+
+    const loose = input.match(REGEXES.DUALEXPR)?.groups;
+    return loose ? { left: loose.left, mode: loose.mode, right: loose.right } : undefined;
+  }
+
   async expression(input: string) {
     this.Debug(`expression >>${input}<<`);
 
-    const dualMatch = input.match(REGEXES.DUALEXPR);
+    const split = this.splitExpression(input);
 
-    if (!dualMatch) return !!tryJsonParse(input);
+    if (!split) return !!tryJsonParse(await this.replaceVariables(input));
 
-    const { left: rawLeft, mode, right: rawRight } = dualMatch?.groups ?? {};
-    const left = tryParseInt(tryJsonParse(await this.replaceVariables(rawLeft)));
-    const right = tryParseInt(tryJsonParse(await this.replaceVariables(rawRight)));
+    const { left: rawLeft, mode, right: rawRight } = split;
+    const left = tryJsonParse(await this.replaceVariables(rawLeft));
+    const right = tryJsonParse(await this.replaceVariables(rawRight));
+
+    const toNumber = (v: any): number | undefined => {
+      if (typeof v === "number") return v;
+      if (typeof v !== "string" || !v.trim()) return undefined;
+
+      const n = Number(v);
+      return Number.isFinite(n) ? n : undefined;
+    };
+    const leftNum = toNumber(left);
+    const rightNum = toNumber(right);
+    const numeric = leftNum !== undefined && rightNum !== undefined;
+    const [l, r] = numeric ? [leftNum, rightNum] : [left, right];
 
     switch (mode.toUpperCase()) {
       case "EQ":
         return left == right;
       case "GT":
-        return left > right;
+        return l > r;
       case "LT":
-        return left < right;
+        return l < r;
       case "GTE":
-        return left >= right;
+        return l >= r;
       case "LTE":
-        return left <= right;
+        return l <= r;
       case "NEQ":
         return left != right;
     }
@@ -405,8 +721,12 @@ export class ArcBasicEngine {
   async findNextEndling(endling: string, startIdx = this.programCounter): Promise<number | undefined> {
     this.Debug(`findNextEndling >>${endling}<< startIdx=${startIdx}`);
 
-    const lookahead = this.source.slice(startIdx, this.source.length);
     const keyword = endling.toLowerCase();
+    const cacheKey = `${keyword}:${startIdx}`;
+    const cached = this.endlingCache.get(cacheKey);
+
+    if (cached !== undefined) return cached;
+
     const endKeyword = `end${keyword}`;
     const opensBlock = (lower: string) => {
       if (!lower.startsWith(`${keyword} `) && lower !== keyword) return false;
@@ -418,8 +738,8 @@ export class ArcBasicEngine {
     let depth = 0;
     let idx = -1;
 
-    for (let i = 0; i < lookahead.length; i++) {
-      const lower = lookahead[i].toLowerCase().trim();
+    for (let i = 0; i < this.lowerSource.length - startIdx; i++) {
+      const lower = this.lowerSource[startIdx + i];
 
       if (!lower || lower.startsWith("#")) continue;
 
@@ -441,6 +761,7 @@ export class ArcBasicEngine {
     }
 
     const endlingIdx = startIdx + idx;
+    this.endlingCache.set(cacheKey, endlingIdx);
 
     this.Debug(`findNextEndling: RESULT ${endlingIdx} >>${this.source[endlingIdx]}<<`);
     return endlingIdx;
@@ -467,22 +788,29 @@ export class ArcBasicEngine {
     this.Debug(`error: >>${message}<< exit=${exit}`);
     if (exit) this.jumped = true;
 
-    await this.setVariable("ERR", message);
+    this.variables["err"] = async () => message;
 
     if (exit) {
       this.HALT = true;
       const line = this.source[this.programCounter];
       const lineNumber = `${this.programCounter + 1}`;
-      const columnNumber = Math.max(columnIndexHint ? (line?.indexOf(columnIndexHint) ?? 0) : 0, 0);
+      const columnNumber = Math.max(columnIndexHint ? (line?.toLowerCase().indexOf(columnIndexHint.toLowerCase()) ?? 0) : 0, 0);
       const linePrefix = " ".repeat(lineNumber.length) + "  ║  ";
       const leftOffset = " ".repeat(columnNumber);
 
-      this.sendToStderr(`\nError in ${this.filename}:${lineNumber}:${columnNumber} - ${message}\n`);
-      this.sendToStderr(`\n${linePrefix}`);
-      this.sendToStderr(`\n ${lineNumber} ║  ${line}`);
-      this.sendToStderr(`\n${linePrefix}${leftOffset}│`);
-      this.sendToStderr(`\n${linePrefix}${leftOffset}└─ ${message} (${lineNumber}:${columnNumber})`);
-      this.sendToStderr(`\n`);
+      if (line) {
+        this.sendToStderr(`\n`);
+      }
+
+      this.sendToStderr(`Error in ${this.filename}:${lineNumber}:${columnNumber} - ${message}\n`);
+
+      if (line) {
+        this.sendToStderr(`\n${linePrefix}`);
+        this.sendToStderr(`\n ${lineNumber} ║  ${line}`);
+        this.sendToStderr(`\n${linePrefix}${leftOffset}│`);
+        this.sendToStderr(`\n${linePrefix}${leftOffset}└─ ${message} (${lineNumber}:${columnNumber})`);
+        this.sendToStderr(`\n`);
+      }
 
       for (const { name, line, type } of this.stackFrames.reverse()) {
         this.sendToStderr(`\n  at ${type} ${name} (line ${line + 1})`);

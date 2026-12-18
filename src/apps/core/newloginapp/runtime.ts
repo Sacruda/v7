@@ -220,7 +220,8 @@ export class NewLoginAppRuntime extends AppProcess implements INewLoginAppRuntim
     }
 
     const broadcast = (message: string) => {
-      if (!userDaemon?.preferences()?.enableVerboseLogin || !message) return;
+      if (!userDaemon?.preferences()?.enableVerboseLogin || !message || this._disposed) return;
+      this.Log(`broadcast: ${message}`);
       this.ShowLoading(message);
     };
 

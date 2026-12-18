@@ -104,7 +104,6 @@ export class ConfigurationBuilder<T = object> {
 
           try {
             const obj = tryJsonParse<T>(arrayBufferToText(content));
-
             return obj;
           } catch {
             return await this.writeConfiguration(defaults);

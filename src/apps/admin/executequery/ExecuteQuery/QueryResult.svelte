@@ -13,7 +13,7 @@
 <div class="results">
   <ActionBar {process} />
 
-  <div class="table-wrapper">
+  <div class="utility-table-wrapper">
     <table class="result-table">
       <thead>
         <tr>

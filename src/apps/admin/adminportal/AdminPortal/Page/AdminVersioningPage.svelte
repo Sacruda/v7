@@ -48,7 +48,7 @@
   {/if}
   <button class="populate" onclick={populate} disabled={loading}>Populate</button>
 </div>
-<div class="table-wrapper version-list">
+<div class="utility-table-wrapper version-list">
   <table>
     <thead>
       <tr>

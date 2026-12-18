@@ -43,6 +43,7 @@ import type { UserDaemonInitStage, UserDaemonStartOptions } from "$types/daemon"
 import type { UserInfo } from "$types/user";
 import axios from "axios";
 import { UserContexts } from "./store";
+import { Sleep } from "$ts/sleep";
 
 //#endregion
 
@@ -311,5 +312,19 @@ export class UserDaemon extends Process implements IUserDaemon {
     this._blockLeaveInvocations = false;
 
     return CommandResult.Ok(this);
+  }
+
+  async WaitForInitComplete(whatsWaiting?: string) {
+    this.Log(`${whatsWaiting ?? "Something"} is waiting for the daemon to finish initialization`);
+    return new Promise<void>((resolve) => {
+      const unsubscribe = this.InitComplete.subscribe(async (isInitCompleted) => {
+        if (!isInitCompleted) return;
+
+        await Sleep(100);
+
+        unsubscribe();
+        resolve();
+      });
+    });
   }
 }

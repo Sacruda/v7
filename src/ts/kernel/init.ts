@@ -52,17 +52,15 @@ export class InitProcess extends Process {
   async initializeTempFs() {
     this.Log("Initializing TEMP");
 
-    try {
-      await Fs.mountDrive("temp", TemporaryFilesystemDrive, "T");
-      await Fs.createDirectory("T:/Apps");
-      await Fs.createDirectory("T:/Meta");
-      await Fs.writeFile("T:/Meta/ARCOS_BUILD", textToBlob(ArcBuild()));
-      await Fs.writeFile("T:/Meta/ARCOS_MODE", textToBlob(ArcMode()));
-      await Fs.writeFile("T:/Meta/ARCOS_VERSION", textToBlob(SacrudaVersion));
-      for (const proxy of Fs.loadedProxies) {
-        await Fs.createDirectory(`T:/::{${proxy.uuid}}`);
-      }
-    } catch {}
+    await Fs.mountDrive("temp", TemporaryFilesystemDrive, "T");
+    await Fs.createDirectory("T:/Apps");
+    await Fs.createDirectory("T:/Meta");
+    await Fs.writeFile("T:/Meta/ARCOS_BUILD", textToBlob(ArcBuild()));
+    await Fs.writeFile("T:/Meta/ARCOS_MODE", textToBlob(ArcMode()));
+    await Fs.writeFile("T:/Meta/ARCOS_VERSION", textToBlob(SacrudaVersion));
+    for (const proxy of Fs.loadedProxies) {
+      await Fs.createDirectory(`T:/::{${proxy.uuid}}`);
+    }
   }
 
   /**

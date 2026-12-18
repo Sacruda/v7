@@ -38,7 +38,7 @@
 
             installed.push(user);
           } catch {
-            return;
+            // User has no installed.json or it can't be parsed, ignore
           } finally {
             loadingDone++;
             resolve();
